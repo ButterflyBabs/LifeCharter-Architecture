@@ -329,7 +329,7 @@ export async function createCard(
   board: Board,
   stage: DmStage,
   tz: string,
-  input: { name: string; handle?: string | null; profileUrl?: string | null; email?: string | null; platform: string | null; contactId?: string | null; scriptId?: string | null; scriptTitle?: string | null; notes?: string | null }
+  input: { name: string; handle?: string | null; profileUrl?: string | null; email?: string | null; platform: string | null; contactId?: string | null; scriptId?: string | null; scriptTitle?: string | null; notes?: string | null; noFollowUp?: boolean }
 ) {
   const now = new Date().toISOString();
   // Every card gets its own registration link (lccommandsuite.com/m/<code>), so the invite scripts can fill it in and a
@@ -363,7 +363,7 @@ export async function createCard(
     error = r.error;
   }
   if (error || !card) return { error: error?.message ?? "Couldn't add them." };
-  const follow = await setFollowUp(db, planId, card as Card, stage, board.name, tz);
+  const follow = input.noFollowUp ? { follow_up_on: null, follow_up_task_id: null } : await setFollowUp(db, planId, card as Card, stage, board.name, tz);
   const extra: Record<string, unknown> = { ...follow };
   if (stage.kind === "booked") extra.deal_id = await bookDeal(db, planId, card as Card, board.name);
   if (stage.key === "affiliate_active") await ensureAffiliate(db, planId, card as Card).catch((e) => console.error("affiliate from pipeline:", e));
