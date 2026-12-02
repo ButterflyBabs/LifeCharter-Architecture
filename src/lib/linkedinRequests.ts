@@ -143,7 +143,7 @@ export async function acceptWaiting(db: Db, planId: string, tz: string, waiting:
   const moved = await moveCard(db as never, planId, card.id, info.connected, info.board.name, tz);
   if (!moved) return null;
   const { data: cur } = await db.from("dm_cards").select("notes").eq("id", card.id).maybeSingle();
-  await db.from("dm_cards").update({ notes: [(cur?.notes as string | null) || "", `Accepted your LinkedIn connection request (${day}). Send the invite from this card.`].filter(Boolean).join("\n") }).eq("id", card.id);
+  await db.from("dm_cards").update({ notes: [(cur?.notes as string | null) || "", `Accepted your LinkedIn connection request (${day}). Send your message from this card.`].filter(Boolean).join("\n") }).eq("id", card.id);
   waiting.cards = waiting.cards.filter((c) => c.id !== card.id);
   return { name: card.name, cardId: card.id, board: info.board.name };
 }

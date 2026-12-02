@@ -17,7 +17,7 @@ export async function notifyAccepted(to: string[], accepted: Accepted[]): Promis
     <p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#C9A227;font-weight:700;margin:0 0 8px">LifeCharter Command Suite</p>
     <p style="font-size:20px;font-family:Georgia,serif;margin:0 0 8px">${n === 1 ? "A LinkedIn request was accepted" : `${n} LinkedIn requests were accepted`}</p>
     <ul style="padding-left:18px">${rows}</ul>
-    <p>${n === 1 ? "Their card has" : "Their cards have"} moved to Connected: send the invite. <a href="${APP_URL}/dm-pipeline" style="color:#2E7C83">Open the pipeline</a></p>
+    <p>${n === 1 ? "Their card has" : "Their cards have"} moved to the Connected step, ready for your message. <a href="${APP_URL}/dm-pipeline" style="color:#2E7C83">Open the pipeline</a></p>
   </div>`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
