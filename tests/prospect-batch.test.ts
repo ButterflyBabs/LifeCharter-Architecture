@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { batchEmail, type ProgramResult } from "../src/lib/prospectBatchEmail";
+import { answersFor } from "../src/lib/qualifierRun";
 
 const base: ProgramResult = { key: "masterclass", board: "MasterClass Pipeline", listName: "Daily batch 2026-12-03 · MasterClass", scored: 3, high: 1, medium: 0, low: 1, skip: 1, reachOut: [{ name: "Eloise <Test>", url: "https://www.linkedin.com/in/eloise", priority: "HIGH" }], nurture: 1, notAdded: [], passedOver: 2, rowsLeft: 900 };
 
@@ -21,4 +22,10 @@ test("a day with nothing scored says so, with the problem", () => {
 test("a link that is not https is not made clickable", () => {
   const m = batchEmail("2026-12-03", [{ ...base, reachOut: [{ name: "Eloise", url: "javascript:alert(1)", priority: "HIGH" }] }], [], "https://example.test");
   assert.doesNotMatch(m.html, /javascript:/);
+});
+
+test("a row the AI did not answer is never given a default score", () => {
+  assert.deepEqual(answersFor(3, null), [null, null, null]);
+  const out = { rows: [{ i: 2, fit: "YES", priority: "HIGH" }, { i: 3 }] };
+  assert.deepEqual(answersFor(3, out), [null, out.rows[0], null]);
 });

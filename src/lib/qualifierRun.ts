@@ -98,14 +98,31 @@ export async function askJson(key: string, system: string, user: string, maxToke
 
 export type AudienceRow = { name: string; url: string; code: string; email: string; facts: string };
 
-// The first pass over up to 10 rows of a list: one AI request, then the rows to save in icp_qualifications.
-// Throws when the AI can't be reached.
-export async function scoreAudienceRows(key: string, icp: Icp, planId: string, audienceId: string, platform: string | null, rows: AudienceRow[]) {
-  const out = await askJson(key, audiencePrompt(icp), rows.map((r, i) => `ROW ${i + 1}\nName: ${r.name}\n${r.facts}`).join("\n\n"), 1400);
+// Matches the AI's answers to the rows that were asked (by the row number it was given). A row with no answer comes
+// back null: it must never be saved with a made-up default score.
+export function answersFor(count: number, out: Record<string, unknown> | null): (Record<string, unknown> | null)[] {
   const scored = Array.isArray(out?.rows) ? (out!.rows as Record<string, unknown>[]) : [];
+  return Array.from({ length: count }, (_, i) => {
+    const sc = scored.find((x) => Number(x?.i) === i + 1) ?? (scored.length === count ? scored[i] : undefined);
+    return sc && (sc.fit || sc.priority) ? sc : null;
+  });
+}
+
+// The first pass over up to 10 rows of a list: one AI request (a second for any row it left out), then the rows to
+// save in icp_qualifications. Throws when the AI can't be reached or still leaves a row unanswered.
+export async function scoreAudienceRows(key: string, icp: Icp, planId: string, audienceId: string, platform: string | null, rows: AudienceRow[]) {
+  const ask = async (list: AudienceRow[]) =>
+    answersFor(list.length, await askJson(key, audiencePrompt(icp), list.map((r, i) => `ROW ${i + 1}\nName: ${r.name}\n${r.facts}`).join("\n\n"), 3000));
+  const answers = await ask(rows);
+  const missing = answers.map((x, i) => (x ? -1 : i)).filter((i) => i >= 0);
+  if (missing.length) {
+    const again = await ask(missing.map((i) => rows[i]));
+    missing.forEach((at, i) => (answers[at] = again[i]));
+  }
+  if (answers.some((x) => !x)) throw new Error("the AI left some rows unanswered");
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   return rows.map((r, i) => {
-    const sc = scored.find((x) => Number(x.i) === i + 1) ?? scored[i] ?? {};
+    const sc = answers[i]!;
     const fit = cleanFit(sc.fit);
     const priority = fit === "NO" ? "SKIP" : cleanPriority(sc.priority);
     return {
