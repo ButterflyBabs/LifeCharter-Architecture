@@ -7,10 +7,10 @@ import { resolveAiConfig } from "@/lib/ai/config";
 import { memberAiGate } from "@/lib/ai/memberCap";
 import { buildAssistantKnowledge } from "@/lib/ai/assistantContext";
 import { logEvent } from "@/lib/crm";
-import { QUALIFIER_MODEL, askJson, loadIcp, normEmail, normName, pipelineIndex, scoreAudienceRows, type Person } from "@/lib/qualifierRun";
+import { askJson, loadIcp, normEmail, normName, pipelineIndex, scoreAudienceRows, type Person } from "@/lib/qualifierRun";
 import { normProfileUrl as normUrl } from "@/lib/dmCardDuplicate";
 import { CARD_PLATFORMS, ensureBoards, boardStages, createCard, moveCard, removeCardFromPipeline, dateIn } from "@/lib/dmPipeline";
-import { DEFAULT_LEVELS, ICP_COLUMNS, QUALIFIER_OPEN_TO_ALL, cleanFit, cleanPriority, icpRow, PRIORITIES, profilePrompt, shapeIcp, stageKeyFor, type Icp } from "@/lib/qualifier";
+import { DEFAULT_LEVELS, ICP_COLUMNS, QUALIFIER_OPEN_TO_ALL, cleanFit, cleanPriority, icpRow, PRIORITIES, profilePrompt, shapeIcp, stageKeyFor } from "@/lib/qualifier";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -33,13 +33,11 @@ export const maxDuration = 60;
 //   audience-score { audienceId, rows: [{ name, url?, code?, facts }] }             (up to 10 rows per request)
 //   audience-delete { id } · delete { id }
 
-const MODEL = QUALIFIER_MODEL;
 const PROFILE_MODEL = "gpt-4o";
 const PLATFORM_IDS = CARD_PLATFORMS.map((p) => p.id) as string[];
 const QUAL_COLUMNS = "id, icp_id, icp_name, kind, audience_id, card_id, name, platform, profile_url, email, fit, level, priority, dm_angle, result, created_at";
 const RANK: Record<string, number> = { HIGH: 0, MEDIUM: 1, LOW: 2, SKIP: 3 };
 
-type Db = ReturnType<typeof createServerClient>;
 const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 
 // Babs only while it is being shaped; QUALIFIER_OPEN_TO_ALL opens it to every account.
