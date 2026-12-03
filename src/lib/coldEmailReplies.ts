@@ -7,7 +7,7 @@ const FROM = process.env.TASK_REMINDER_FROM || "LifeCharter Command Suite <remin
 const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // Who is told when a prospect answers a cold email, unless the account's metadata.coldReplyNotify says otherwise.
-export const DEFAULT_REPLY_NOTIFY = ["sumbal@amilynnecarroll.com", "amilynne@amilynnecarroll.com"];
+export const DEFAULT_REPLY_NOTIFY = ["amilynne@amilynnecarroll.com"];
 
 // Who hears about replies for an account: its own list, else the account owner. Babs's account falls back to her team.
 export function replyNotifyList(metadata: unknown, house: boolean, ownerEmail: string): string[] {

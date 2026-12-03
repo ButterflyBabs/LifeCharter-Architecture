@@ -44,7 +44,7 @@ async function run(request: Request) {
   if (!planId) return NextResponse.json({ skipped: "no owner account" });
 
   const result: Record<string, string> = {};
-  for (const def of TEAM_DAILY_TASKS) {
+  for (const def of TEAM_DAILY_TASKS.filter((d) => !d.paused)) {
     const doneKey = `team_daily_tasks:${def.key}:${day}`;
     const alertKey = `team_daily_tasks:${def.key}:alerted:${day}`;
     const { data: marks } = await db.from("app_settings").select("key, value").in("key", [doneKey, alertKey]);
@@ -190,7 +190,7 @@ ${total ? sec("Overdue", g.overdue, true) + sec("Today", g.dueToday, false) + se
         const { error } = await db.from("reminders").insert({
           master_plan_id: planId,
           title: `${names.length} Facebook ${names.length === 1 ? "person is" : "people are"} waiting for your approval`,
-          notes: `Open the first column on the pipeline, remove anyone you do not want messaged, and drag the rest into To reach out. That move is your approval, and Sumbal waits for it. Waiting: ${names.slice(0, 12).join(", ")}${names.length > 12 ? `, and ${names.length - 12} more` : ""}. Pipeline: ${APP_URL}/dm-pipeline`,
+          notes: `Open the first column on the pipeline, remove anyone you do not want messaged, and drag the rest into To reach out. That move is your approval. Waiting: ${names.slice(0, 12).join(", ")}${names.length > 12 ? `, and ${names.length - 12} more` : ""}. Pipeline: ${APP_URL}/dm-pipeline`,
           remind_at: now.toISOString(),
         });
         if (error) console.error("team-daily-tasks fb approval:", error.message);

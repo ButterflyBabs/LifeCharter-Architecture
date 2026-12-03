@@ -13,7 +13,7 @@ export const maxDuration = 60;
 //   - 30-day check-in, once, when an account turns 30 days old;
 //   - quarterly pulse, every 90 days after that;
 //   - exit survey, shortly after a client's subscription ends.
-// The quiet-client series is NOT started here: the daily client-check-in job makes a task for Sumbal instead.
+// The quiet-client series is NOT started here: the daily client-check-in job makes a task for the owner instead.
 // A series that is switched OFF in Campaigns is skipped, so nothing is sent until it is switched ON. Add ?dry=1 to see
 // who would be reached without enrolling anyone. Same CRON_SECRET convention as the other jobs; the path is listed in
 // PUBLIC_APIS in the middleware.

@@ -17,6 +17,8 @@ export interface TeamDailyTask {
   dueHour: number;
   title: (niceDay: string, day: string) => string;
   description: (day: string) => string;
+  /** Switched off: no task, no email, no evening check. */
+  paused?: boolean;
 }
 
 export const OUTREACH_SOP_URL = "https://claude.ai/artifact/MsCsWMtkGEBrMHkVgDy6CC";
@@ -65,6 +67,8 @@ function outreachDescription(day: string) {
 export const TEAM_DAILY_TASKS: TeamDailyTask[] = [
   {
     key: "outreach-daily",
+    // Paused 2026-12-03: Babs is running everything herself for now. Remove this line to switch it back on.
+    paused: true,
     memberEmail: "sumbal@amilynnecarroll.com",
     createHour: 7,
     dueHour: 18,

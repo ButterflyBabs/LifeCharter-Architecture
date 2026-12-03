@@ -36,7 +36,7 @@ test("Babs's account keeps her own defaults", () => {
 
 test("a client's reply alerts go to the client, not Babs's team", () => {
   assert.deepEqual(replyNotifyList(null, false, "owner@example.com"), ["owner@example.com"]);
-  assert.ok(replyNotifyList(null, true, "x@example.com").some((e) => e.includes("sumbal")));
+  assert.ok(replyNotifyList(null, true, "x@example.com").some((e) => e === "amilynne@amilynnecarroll.com"));
   assert.deepEqual(replyNotifyList({ coldReplyNotify: ["a@b.co", 4] }, false, "x@example.com"), ["a@b.co"]);
 });
 
