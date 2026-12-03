@@ -56,7 +56,7 @@ export async function GET() {
   const now = Date.now();
   const since = now - 90 * 86400000;
   const [{ data: taskRows }, { data: planRows }] = await Promise.all([
-    db.from("tasks").select("*").eq("master_plan_id", planId).limit(2000),
+    db.from("tasks").select("*").eq("master_plan_id", planId).or("archived_at.is.null,status.eq.done").limit(2000),
     db.from("client_plans").select("id").eq("master_plan_id", planId).eq("status", "active"),
   ]);
   const planIds = ((planRows ?? []) as { id: string }[]).map((p) => p.id);

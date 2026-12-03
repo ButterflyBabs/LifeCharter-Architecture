@@ -77,7 +77,8 @@ export async function deriveNotifications(
       .from("tasks")
       .select("id, title, status, due_at, due_date")
       .eq("master_plan_id", masterPlanId)
-      .neq("status", "done");
+      .neq("status", "done")
+      .is("archived_at", null);
     const due = (data || []).filter((t: { due_at: string | null; due_date: string | null }) => {
       const d = t.due_at || t.due_date;
       return d ? new Date(d).getTime() <= Date.now() : false;
@@ -108,6 +109,7 @@ export async function deriveNotifications(
       .eq("master_plan_id", masterPlanId)
       .eq("due_has_time", true)
       .neq("status", "done")
+      .is("archived_at", null)
       .gt("due_at", new Date(nowMs).toISOString())
       .lte("due_at", new Date(nowMs + lead * 60000).toISOString());
     for (const t of (data || []) as { id: number; title: string; due_at: string; time_kind: string }[]) {
@@ -143,7 +145,8 @@ export async function deriveNotifications(
       .from("tasks")
       .select("id, title, followup, status")
       .eq("master_plan_id", masterPlanId)
-      .neq("status", "done");
+      .neq("status", "done")
+      .is("archived_at", null);
     const dueFollowups = (data || []).filter((t: { followup: unknown }) => {
       const f = t.followup as { dueAt?: string; nextAt?: string } | null;
       const at = f?.dueAt || f?.nextAt;

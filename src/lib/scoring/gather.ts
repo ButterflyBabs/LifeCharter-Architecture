@@ -292,6 +292,7 @@ async function liveOperationalMetrics(
       .select("status, due_at, due_date, completed_at")
       .eq("master_plan_id", scopeId)
       .or(`status.neq.done,completed_at.gte.${since60}`)
+      .or("archived_at.is.null,status.eq.done") // set aside is not slipped
       .limit(5000);
     const f = taskFollowThrough((tk ?? []) as { status: string; due_at: string | null; due_date: string | null; completed_at: string | null }[]);
     if (f !== null) m.task_follow_through = f;

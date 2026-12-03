@@ -162,6 +162,7 @@ export async function buildAssistantKnowledge(
       .select("title, status, due_at, due_date, due_has_time, priority, energy")
       .eq("master_plan_id", masterPlanId)
       .neq("status", "done")
+      .is("archived_at", null)
       .limit(400);
     const open = (tasks ?? []) as { title: string; status: string; due_at: string | null; due_date: string | null; due_has_time: boolean | null; priority: string; energy: string | null }[];
     const overdue = open.filter((t) => t.due_at && new Date(t.due_at).getTime() < Date.now());

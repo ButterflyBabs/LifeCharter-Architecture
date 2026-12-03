@@ -77,6 +77,7 @@ async function run(request: Request) {
       .eq("master_plan_id", planId)
       .neq("status", "done")
       .is("completed_at", null)
+      .is("archived_at", null)
       .eq("owner_action", true)
       .is("assignee_member_id", null)
       .is("assignee_guest_id", null)

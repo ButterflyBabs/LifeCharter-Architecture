@@ -578,7 +578,7 @@ export async function POST(request: Request) {
       if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) return NextResponse.json({ error: "Pick a valid date." }, { status: 400 });
       patch.follow_up_on = day || null;
       if (card.follow_up_task_id) {
-        if (day) await db.from("tasks").update({ due_at: zonedToUtcISO(day, "23:59", tz), due_has_time: false }).eq("id", card.follow_up_task_id).eq("master_plan_id", a.planId);
+        if (day) await db.from("tasks").update({ due_at: zonedToUtcISO(day, "23:59", tz), due_has_time: false, archived_at: null }).eq("id", card.follow_up_task_id).eq("master_plan_id", a.planId);
         else {
           await db.from("tasks").delete().eq("id", card.follow_up_task_id).eq("master_plan_id", a.planId).neq("status", "done");
           patch.follow_up_task_id = null;

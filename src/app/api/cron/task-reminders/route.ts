@@ -54,6 +54,7 @@ async function run(request: Request) {
     .eq("due_has_time", true)
     .is("reminded_at", null)
     .neq("status", "done")
+    .is("archived_at", null)
     .not("master_plan_id", "is", null)
     .gt("due_at", now.toISOString())
     .lte("due_at", new Date(now.getTime() + maxLead * 60000).toISOString())
