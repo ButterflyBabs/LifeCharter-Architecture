@@ -5,7 +5,7 @@ import { runAs } from "@/lib/actingUser";
 import { resolveMasterPlanId } from "@/lib/scoring/masterPlan";
 import { askAssistant } from "@/lib/ai/converse";
 import { decideAction, toCard, type ActionCard } from "@/lib/ai/actions/engine";
-import { lookUpAccountData } from "@/lib/ai/actions/accountData";
+import { OWNER_TOOLS } from "@/lib/ai/actions/registry";
 import { TELEGRAM_SOURCE, dropApprovalLine, hashCode, readUpdate, splitMessage, telegramPrompt, toTelegramHtml, webhookSecret, type Incoming } from "@/lib/telegram";
 
 // The owner's private Telegram bot. It is the same assistant as in the app (lib/ai/converse.ts), for ONE linked
@@ -136,7 +136,7 @@ async function answer(link: Link, from: number, text: string) {
   try {
     const out = await askAssistant({
       message: text, shown: text,
-      channel: { source: TELEGRAM_SOURCE, name: link.bot_name, prompt: telegramPrompt(link.bot_name), readTools: [lookUpAccountData] },
+      channel: { source: TELEGRAM_SOURCE, name: link.bot_name, prompt: telegramPrompt(link.bot_name), tools: OWNER_TOOLS },
     });
     const cards = out.actions ?? [];
     const reply = dropApprovalLine(out.reply ?? "");

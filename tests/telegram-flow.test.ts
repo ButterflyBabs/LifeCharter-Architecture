@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import OpenAI from "openai";
-import { ACTION_TOOLS } from "../src/lib/ai/actions/registry";
+import { ACTION_TOOLS, OWNER_TOOLS } from "../src/lib/ai/actions/registry";
 
 // A rehearsal of the whole Telegram path with a pretend Telegram, database and AI (nothing real is contacted).
 process.env.AUTH_ENABLED = "true";
@@ -124,7 +124,7 @@ test("connect, chat, approve; everyone else is turned away", async () => {
   assert.match(String(card.text), /Call Sumbal/);
   assert.match(prompts[0], /Your name here is Eloise/);
   assert.ok(prompts[0].includes("IN-APP CHAT"), "the conversation carries over from the app");
-  assert.equal((calls[0].tools as unknown[]).length, ACTION_TOOLS.length + 1, "every in-app tool, plus the whole-account look-up");
+  assert.equal((calls[0].tools as unknown[]).length, ACTION_TOOLS.length + OWNER_TOOLS.length, "every in-app tool, plus her own");
 
   // A stranger tapping it does nothing. Babs tapping it creates the task, once.
   await handleUpdate(tap(666, `a:${action.id}`));

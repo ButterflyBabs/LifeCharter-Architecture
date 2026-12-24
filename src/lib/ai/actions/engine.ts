@@ -1,7 +1,7 @@
 import { createServerClient } from "@/lib/supabase/server";
-import { authEnabled, resolveActor, sessionUser } from "@/lib/authz";
+import { ALIGNMENT_ARCHITECT_EMAIL, authEnabled, resolveActor, sessionUser } from "@/lib/authz";
 import { memberApiAccess, featureApiAccess, cleanFeatureMap } from "@/lib/teamRoles";
-import { toolByName } from "./registry";
+import { preparedToolByName, toolByName } from "./registry";
 import type { ActionCtx, ActionTool, Preview, PreviewLink } from "./types";
 
 export interface ActionCard {
@@ -48,25 +48,16 @@ const linksFor = (tool: string, preview: Preview): PreviewLink[] => {
 
 const MAX_ARGS_BYTES = 20000;
 
-/** Runs a look-up that is offered in one place only, so it is not in ACTION_TOOLS (lib/ai/actions/accountData.ts). */
-export async function runRead(tool: ActionTool, rawArgs: string, ctx: ActionCtx): Promise<string> {
-  try {
-    return await tool.read!(rawArgs ? JSON.parse(rawArgs) : {}, ctx);
-  } catch (e) {
-    console.error("assistant tool", tool.name, e);
-    return "I couldn't look that up.";
-  }
-}
-
 // The assistant asked for a tool. Reads run now; writes are only PLANNED: a preview is saved and shown
 // to the client, and nothing changes until they press Approve. Returns the text handed back to the model.
 export async function handleToolCall(
   name: string,
   rawArgs: string,
   ctx: ActionCtx,
-  cards: ActionCard[]
+  cards: ActionCard[],
+  extra: ActionTool[] = [] // tools offered only where this was asked
 ): Promise<string> {
-  const tool = toolByName(name);
+  const tool = extra.find((t) => t.name === name) ?? toolByName(name);
   if (!tool) return "That is not something I can do.";
   if (rawArgs.length > MAX_ARGS_BYTES) return "That request was too large.";
   let args: Record<string, unknown> = {};
@@ -129,7 +120,7 @@ export const toCard = (r: Record<string, unknown>): ActionCard => {
     links: r.status === "executed" && res.links?.length ? res.links : (p.links && p.links.length ? p.links : (TOOL_LINKS[r.tool as string] ? [TOOL_LINKS[r.tool as string]] : [])),
     summary: res.summary,
     error: (r.error as string) ?? undefined,
-    canUndo: r.status === "executed" && !!r.undo && !!toolByName(r.tool as string)?.undo,
+    canUndo: r.status === "executed" && !!r.undo && !!preparedToolByName(r.tool as string)?.undo,
     ...(r.status === "proposed" ? { args: (r.args ?? {}) as Record<string, unknown> } : {}),
   };
 };
@@ -155,7 +146,7 @@ export async function decideAction(
   const db = createServerClient();
   const { data: row } = await db.from("assistant_actions").select("*").eq("id", id).eq("master_plan_id", planId).maybeSingle();
   if (!row) return { ok: false, error: "I can't find that action.", status: 404 };
-  const tool = toolByName(row.tool as string);
+  const tool = preparedToolByName(row.tool as string);
   if (!tool) return { ok: false, error: "That action is no longer available.", status: 400 };
 
   // Account owners and clients are signed in people with their own account; invited team members
@@ -163,6 +154,7 @@ export async function decideAction(
   const actor = await resolveActor();
   const user = await sessionUser();
   if (authEnabled() && !user) return { ok: false, error: "Please sign in.", status: 401 };
+  if (tool.ownerOnly && (user?.email || "").toLowerCase() !== ALIGNMENT_ARCHITECT_EMAIL) return { ok: false, error: "Only the account owner can decide this one.", status: 403 };
   if (actor.kind === "member") {
     const features = cleanFeatureMap((actor.permissions as { features?: unknown } | null)?.features);
     const v = memberApiAccess(actor.role, tool.apiPath, "POST", features);
