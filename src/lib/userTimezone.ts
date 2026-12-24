@@ -2,11 +2,14 @@ import { resolveAiAccount } from "@/lib/ai/config";
 import { createServerClient } from "@/lib/supabase/server";
 import { isValidTimeZone } from "@/lib/timezones";
 import { cookies } from "next/headers";
+import { actingUser } from "@/lib/actingUser";
 
 // The browser keeps its own zone in this cookie on every page load (see AppLayout), so server code that runs
 // without a request body (the assistant's tools, an approval, a page) still reads the client's clock correctly.
 export const TZ_COOKIE = "lc_tz";
 function cookieZone(): string | null {
+  const acting = actingUser()?.timeZone; // the owner's Telegram chat has no browser to ask
+  if (acting && isValidTimeZone(acting)) return acting;
   try {
     const raw = cookies().get(TZ_COOKIE)?.value;
     if (!raw) return null;

@@ -28,8 +28,8 @@ export const ACTION_TOOLS: ActionTool[] = [...CRM_TOOLS, ...TASK_TOOLS, ...PIPEL
 
 export const toolByName = (name: string) => ACTION_TOOLS.find((t) => t.name === name);
 
-export const openAiToolDefs = () =>
-  ACTION_TOOLS.map((t) => ({
+export const openAiToolDefs = (blocked?: (name: string) => boolean) =>
+  ACTION_TOOLS.filter((t) => !blocked?.(t.name)).map((t) => ({
     type: "function" as const,
     function: { name: t.name, description: t.description, parameters: t.parameters },
   }));

@@ -19,6 +19,7 @@ import CurrencyCard from "./components/CurrencyCard";
 import GstHstCard from "./components/GstHstCard";
 import BillingPanel from "./components/BillingPanel";
 import SecurityPanel from "./components/SecurityPanel";
+import TelegramCard from "./components/TelegramCard";
 import AccountAccessLog from "./components/AccountAccessLog";
 import { useTheme } from "@/components/theme-provider";
 import AssistantActivity from "@/components/assistant/AssistantActivity";
@@ -1435,6 +1436,7 @@ export default function SettingsPage() {
         <CurrencyCard />
         <GstHstCard />
         <StripeConnectCard />
+        <TelegramCard />
 
         <IntegrationsPanel />
       </div>

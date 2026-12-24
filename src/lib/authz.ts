@@ -4,6 +4,7 @@ import { createServerClient as createServiceClient } from "@/lib/supabase/server
 import { switcherAllowed } from "@/lib/accountSwitcher";
 import { VIEW_MEMBER_COOKIE, isMemberId } from "@/lib/viewMember";
 import { memberAccessExpired } from "@/lib/teamRoles";
+import { actingUser } from "@/lib/actingUser";
 
 // Super-admin gate for privileged actions (e.g. coach overrides).
 //
@@ -26,6 +27,8 @@ export function superAdminEmails(): string[] {
 // The signed-in user (id + email) from the request cookies, or null. Null when
 // auth is off, misconfigured, or nobody is signed in.
 export async function sessionUser(): Promise<{ id: string; email: string | null } | null> {
+  const acting = actingUser(); // the owner's own Telegram chat, already verified (lib/actingUser.ts)
+  if (acting) return acting;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
@@ -155,7 +158,7 @@ export async function resolveActor(): Promise<Actor> {
 
   if (isOwnerEmail(user.email)) {
     // While the owner has "View as team member" open, she is that member for everything the app asks of an actor.
-    const vm = await viewedMember();
+    const vm = actingUser() ? null : await viewedMember();
     if (vm) return { kind: "member", userId: user.id, email: vm.email, memberId: vm.id, workspaceId: vm.workspaceId, role: vm.role, permissions: vm.permissions as Record<string, string> };
     return { ...none, kind: "owner", userId: user.id, email: user.email };
   }

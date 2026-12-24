@@ -140,7 +140,8 @@ export async function listRecentActions(planId: string): Promise<ActionCard[]> {
 export async function decideAction(
   id: string,
   decision: "approve" | "cancel" | "undo",
-  planId: string
+  planId: string,
+  source = "action" // which conversation remembers it
 ): Promise<{ ok: true; card: ActionCard } | { ok: false; error: string; status: number }> {
   const db = createServerClient();
   const { data: row } = await db.from("assistant_actions").select("*").eq("id", id).eq("master_plan_id", planId).maybeSingle();
@@ -179,7 +180,7 @@ export async function decideAction(
       const result = { ...(out.result ?? {}), summary: out.summary };
       await db.from("assistant_actions").update({ result, undo: out.undo ?? null }).eq("id", id);
       // So the assistant remembers it in the conversation.
-      await db.from("assistant_messages").insert({ master_plan_id: planId, source: "action", role: "assistant", content: `Done: ${out.summary}`, created_at: new Date().toISOString() });
+      await db.from("assistant_messages").insert({ master_plan_id: planId, source, role: "assistant", content: `Done: ${out.summary}`, created_at: new Date().toISOString() });
       return { ok: true, card: toCard({ ...row, status: "executed", result, undo: out.undo ?? null }) };
     } catch (e) {
       const msg = e instanceof Error ? e.message : "It didn't work.";

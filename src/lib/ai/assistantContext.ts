@@ -381,8 +381,8 @@ export async function buildAssistantKnowledge(
   return { text: parts.filter(Boolean).join("\n"), answered };
 }
 
-export async function loadHistory(masterPlanId: string, tz?: string): Promise<{ role: "user" | "assistant"; content: string }[]> {
-  const { data } = await createServerClient()
+export async function loadHistory(masterPlanId: string, tz?: string, opts: { source?: string } = {}): Promise<{ role: "user" | "assistant"; content: string }[]> {
+  let q = createServerClient()
     .from("assistant_messages")
     .select("role, content, created_at")
     .eq("master_plan_id", masterPlanId)
@@ -391,6 +391,8 @@ export async function loadHistory(masterPlanId: string, tz?: string): Promise<{ 
     .order("created_at", { ascending: false })
     // Read extra so turns remain after the briefings are taken out.
     .limit(HISTORY_TURNS * 2 + 60);
+  if (opts.source) q = q.eq("source", opts.source);
+  const { data } = await q;
   const rows = ((data ?? []) as { role: "user" | "assistant"; content: string; created_at: string }[]).reverse();
   const kept: { role: "user" | "assistant"; content: string }[] = [];
   for (let i = 0; i < rows.length; i++) {

@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { createServerClient } from "@/lib/supabase/server";
 import { authEnabled, sessionUser, isOwnerEmail, prefersTeamAccount, ALIGNMENT_ARCHITECT_EMAIL } from "@/lib/authz";
 import { readViewAs } from "@/lib/viewAs";
+import { actingUser } from "@/lib/actingUser";
 import { switcherAllowed } from "@/lib/accountSwitcher";
 import { memberAccessExpired } from "@/lib/teamRoles";
 
@@ -113,7 +114,7 @@ export async function resolveMasterPlanId(): Promise<string | null> {
   // "View as client": the Alignment Architect looking at a client's account, read-only (the
   // middleware refuses every write while this is on). Honoured only for a validly signed,
   // unexpired claim that names this same signed-in user, and only for the Architect's own email.
-  const viewAs = readViewAs();
+  const viewAs = actingUser() ? null : readViewAs();
   if (viewAs && viewAs.userId === user.id && (user.email || "").toLowerCase() === ALIGNMENT_ARCHITECT_EMAIL) {
     return viewAs.planId;
   }
