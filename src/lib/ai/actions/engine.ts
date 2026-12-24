@@ -2,7 +2,7 @@ import { createServerClient } from "@/lib/supabase/server";
 import { authEnabled, resolveActor, sessionUser } from "@/lib/authz";
 import { memberApiAccess, featureApiAccess, cleanFeatureMap } from "@/lib/teamRoles";
 import { toolByName } from "./registry";
-import type { ActionCtx, Preview, PreviewLink } from "./types";
+import type { ActionCtx, ActionTool, Preview, PreviewLink } from "./types";
 
 export interface ActionCard {
   id: string;
@@ -47,6 +47,16 @@ const linksFor = (tool: string, preview: Preview): PreviewLink[] => {
 };
 
 const MAX_ARGS_BYTES = 20000;
+
+/** Runs a look-up that is offered in one place only, so it is not in ACTION_TOOLS (lib/ai/actions/accountData.ts). */
+export async function runRead(tool: ActionTool, rawArgs: string, ctx: ActionCtx): Promise<string> {
+  try {
+    return await tool.read!(rawArgs ? JSON.parse(rawArgs) : {}, ctx);
+  } catch (e) {
+    console.error("assistant tool", tool.name, e);
+    return "I couldn't look that up.";
+  }
+}
 
 // The assistant asked for a tool. Reads run now; writes are only PLANNED: a preview is saved and shown
 // to the client, and nothing changes until they press Approve. Returns the text handed back to the model.
@@ -140,8 +150,7 @@ export async function listRecentActions(planId: string): Promise<ActionCard[]> {
 export async function decideAction(
   id: string,
   decision: "approve" | "cancel" | "undo",
-  planId: string,
-  source = "action" // which conversation remembers it
+  planId: string
 ): Promise<{ ok: true; card: ActionCard } | { ok: false; error: string; status: number }> {
   const db = createServerClient();
   const { data: row } = await db.from("assistant_actions").select("*").eq("id", id).eq("master_plan_id", planId).maybeSingle();
@@ -180,7 +189,7 @@ export async function decideAction(
       const result = { ...(out.result ?? {}), summary: out.summary };
       await db.from("assistant_actions").update({ result, undo: out.undo ?? null }).eq("id", id);
       // So the assistant remembers it in the conversation.
-      await db.from("assistant_messages").insert({ master_plan_id: planId, source, role: "assistant", content: `Done: ${out.summary}`, created_at: new Date().toISOString() });
+      await db.from("assistant_messages").insert({ master_plan_id: planId, source: "action", role: "assistant", content: `Done: ${out.summary}`, created_at: new Date().toISOString() });
       return { ok: true, card: toCard({ ...row, status: "executed", result, undo: out.undo ?? null }) };
     } catch (e) {
       const msg = e instanceof Error ? e.message : "It didn't work.";

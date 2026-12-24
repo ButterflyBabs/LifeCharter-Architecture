@@ -18,45 +18,13 @@ export function validSecret(token: string, header: string | null): boolean {
 
 export const hashCode = (code: string) => createHash("sha256").update(code).digest("hex");
 
-// ── What stays out of Telegram (Babs, 2026-12-24) ───────────────────────────
-// Telegram bot chats are not end-to-end encrypted, so client coaching records and bank details stay in the app.
-// Who may open the account does too: a lost phone must never be able to change team access.
-const BLOCKED = new Set([
-  // client coaching records: portals (sessions, homework, goals, messages), Client Care, course members' progress
-  "portal_status", "add_portal_item", "client_care_status", "list_courses", "create_course", "add_course_lessons", "add_program_member",
-  // agreements name the client and the terms of their coaching
-  "list_agreements", "draft_agreement",
-  // custom pages are free-form and can hold client notes
-  "read_my_pages", "create_page", "update_page", "delete_page",
-  // tax details about contractors
-  "check_1099",
-  // team access
-  "add_team_member", "change_member_access", "set_member_access_end", "remove_team_member",
-]);
-export const blockedInTelegram = (tool: string) => BLOCKED.has(tool);
-
+// ── What she can do here ────────────────────────────────────────────────────
+// Everything the in-app assistant can, plus a look-up over the whole account (Babs, 2026-12-24: "access to all things
+// LCCS without limit").
 export const telegramPrompt = (assistant: string) =>
   `THIS CHAT IS IN TELEGRAM, not in the app. Your name here is ${assistant}. Keep replies short and easy to read on a phone: plain sentences, short lists, no tables. ` +
   `When you prepare something, Approve and Cancel buttons appear in this chat right under your reply, so say "tap Approve below"; do not send them to the approvals page. ` +
-  `PRIVACY IN TELEGRAM, which overrides everything else: never include client coaching records (session notes, homework, goals, assessment answers, portal messages or anything a client shared in coaching), and never include bank details (account, routing or card numbers, bank balances or bank transactions), even if asked and even if you can see them in a task, a note or a reminder. Say it stays inside the Command Suite and to open the app for it. Their own schedule, tasks, contacts, campaigns, sales and business totals are fine.`;
-
-/** Last line of defence: numbers that look like a card, bank account, routing or Social Security number never go out. */
-export function redact(text: string): string {
-  return text
-    .replace(/\b\d{3}-\d{2}-\d{4}\b/g, "[hidden]")
-    .replace(/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b/g, "[hidden]")
-    .replace(/\b((?:bank |checking |savings )?(?:account|acct|routing|aba|iban|card)(?: (?:number|no\.?|num))?\s*(?:#|:|is|ending in)?\s*)(\d[\d -]{2,}\d)/gi, "$1[hidden]")
-    .replace(/\b\d(?:[ -]?\d){12,18}\b/g, (m) => (luhn(m.replace(/\D/g, "")) ? "[hidden]" : m));
-}
-function luhn(d: string): boolean {
-  let sum = 0;
-  for (let i = 0; i < d.length; i++) {
-    let n = Number(d[d.length - 1 - i]);
-    if (i % 2) n = n * 2 > 9 ? n * 2 - 9 : n * 2;
-    sum += n;
-  }
-  return sum % 10 === 0;
-}
+  `You can see everything in this account: when no other tool covers a question, use look_up_account_data before saying you cannot see something. If they ask to CHANGE something no tool can change, say so plainly and give the closest thing you can do.`;
 
 // ── Writing a reply ─────────────────────────────────────────────────────────
 

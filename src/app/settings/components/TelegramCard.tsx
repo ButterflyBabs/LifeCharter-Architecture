@@ -58,7 +58,7 @@ export default function TelegramCard() {
         </div>
         <p className="text-sm text-[#6b5d4f] dark:text-[#b8a898] mt-1">
           Talk to {s.botName || "your assistant"} in Telegram. Only your Telegram account gets answers, and nothing runs until you tap Approve.
-          Client coaching records, bank details and team access stay in the app.
+          It can see your whole account and do everything your in-app assistant can. Telegram chats are not end-to-end encrypted.
         </p>
         <div aria-live="polite">
           {link && (

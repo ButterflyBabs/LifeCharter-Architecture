@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { blockedInTelegram, dropApprovalLine, readUpdate, redact, splitMessage, toTelegramHtml, validSecret, webhookSecret } from "../src/lib/telegram";
-import { ACTION_TOOLS, openAiToolDefs } from "../src/lib/ai/actions/registry";
+import { dropApprovalLine, readUpdate, splitMessage, toTelegramHtml, validSecret, webhookSecret } from "../src/lib/telegram";
+import { ACTION_TOOLS } from "../src/lib/ai/actions/registry";
+import { ACCOUNT_AREAS, isSecretColumn, lookUpAccountData } from "../src/lib/ai/actions/accountData";
+import type { ActionCtx } from "../src/lib/ai/actions/types";
 import { actingUser, runAs } from "../src/lib/actingUser";
 
 const ID = "22222222-2222-4222-8222-222222222222";
@@ -34,30 +36,6 @@ test("buttons only carry a known decision and a real id", () => {
   assert.ok(Buffer.byteLength(`a:${ID}`) <= 64); // Telegram's limit
 });
 
-test("every blocked tool exists, and is not offered in Telegram", () => {
-  const names = new Set(ACTION_TOOLS.map((t) => t.name));
-  for (const n of ["portal_status", "add_portal_item", "client_care_status", "list_courses", "list_agreements", "read_my_pages", "remove_team_member", "add_team_member", "change_member_access", "set_member_access_end"]) {
-    assert.ok(names.has(n), n);
-    assert.ok(blockedInTelegram(n), n);
-  }
-  const offered = openAiToolDefs(blockedInTelegram).map((t) => t.function.name);
-  assert.ok(!offered.some(blockedInTelegram));
-  assert.ok(offered.includes("create_task") && offered.includes("create_reminder"));
-  assert.equal(openAiToolDefs().length, ACTION_TOOLS.length); // the app itself keeps every tool
-});
-
-// A new client-portal, course, agreement, custom page, client-care or bank tool must be decided on, not slip through.
-test("no tool on a private area is left open", () => {
-  const priv = /^\/api\/(client-portal|client-care|programs|agreements|custom-pages|bank-feeds|coaching)/;
-  for (const t of ACTION_TOOLS) if (priv.test(t.apiPath)) assert.ok(blockedInTelegram(t.name), t.name);
-  for (const t of ACTION_TOOLS) if (t.kind === "write" && t.apiPath.startsWith("/api/workspaces/team")) assert.ok(blockedInTelegram(t.name), t.name);
-});
-
-test("account, card and Social Security numbers never go out; ordinary numbers do", () => {
-  for (const s of ["Card 4242 4242 4242 4242", "account number: 000123456789", "routing # 021000021", "SSN 123-45-6789", "IBAN GB29 NWBK 6016 1331 9268 19"]) assert.match(redact(s), /\[hidden\]/, s);
-  for (const s of ["Call 303-555-0142 at 10:30", "$12,500 of $20,000 this month", "Due 2026-12-24", `Open /x?id=${ID}`, "163 contacts, 9504 sends"]) assert.equal(redact(s), s);
-});
-
 test("replies become safe Telegram HTML with full links", () => {
   assert.equal(toTelegramHtml("**Hi** <b>&\n- one\n[Open](/tasks)", "https://x.com"), '<b>Hi</b> &lt;b&gt;&amp;\n• one\n<a href="https://x.com/tasks">Open</a>');
   assert.equal(toTelegramHtml("[x](javascript:alert)", "https://x.com"), "[x](javascript:alert)");
@@ -80,4 +58,26 @@ test("the stand-in sign-in never leaks out of its own work", async () => {
   });
   assert.equal(seen, "a");
   assert.equal(actingUser(), null);
+});
+
+test("the whole-account look-up is hers alone, stays in one account, and never reads secrets", async () => {
+  assert.ok(!ACTION_TOOLS.some((t) => t.name === lookUpAccountData.name), "clients' assistants do not get it");
+  for (const c of ["token", "access_token", "portal_token", "last_refresh_token", "api_key", "manage_token_hash", "secret", "token_secret_id", "connect_key"]) assert.ok(isSecretColumn(c), c);
+  for (const c of ["amount_cents", "item_key", "code", "institution_name", "transcript"]) assert.ok(!isSecretColumn(c), c);
+  for (const a of ["bank_transactions", "volant_reports", "portal_items", "sign_documents", "tasks", "workspace_members"]) assert.ok(ACCOUNT_AREAS.includes(a), a);
+  for (const a of ["vault_items", "google_credentials", "microsoft_credentials", "profiles", "client_master_plans", "app_settings", "telegram_links"]) assert.ok(!ACCOUNT_AREAS.includes(a), a);
+
+  const used: unknown[][] = [];
+  const q: Record<string, unknown> = {};
+  for (const m of ["select", "in", "eq", "neq", "ilike", "gte", "lte", "is", "not", "order", "limit", "range"]) q[m] = (...a: unknown[]) => { used.push([m, ...a]); return q; };
+  q.then = (ok: (v: unknown) => void) => ok({ data: [{ id: 1, master_plan_id: "P", amount_cents: 250, token: "HUSH", description: "Coffee" }], error: null, count: 1 });
+  const ctx = { planId: "P", userEmail: null, db: { from: () => q } } as unknown as ActionCtx;
+  const out = await lookUpAccountData.read!({ area: "bank_transactions" }, ctx);
+  assert.match(out, /Coffee/);
+  assert.ok(!out.includes("HUSH"));
+  assert.ok(used.some((u) => u[0] === "in" && u[1] === "master_plan_id" && String(u[2]) === "P"));
+  assert.match(await lookUpAccountData.read!({ area: "vault_items" }, ctx), /no area/);
+  assert.match(await lookUpAccountData.read!({ area: "client_portals", filters: [{ column: "token", op: "contains", value: "a" }] }, ctx), /never readable/);
+  assert.match(await lookUpAccountData.read!({ area: "tasks", columns: ["title,workspaces(*)"] }, ctx), /not a column/);
+  assert.match(await lookUpAccountData.read!({ area: "bank_transactions", sum: "amount_cents" }, ctx), /total of amount_cents is 250 across 1/);
 });

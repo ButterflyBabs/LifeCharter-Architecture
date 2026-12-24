@@ -5,7 +5,8 @@ import { runAs } from "@/lib/actingUser";
 import { resolveMasterPlanId } from "@/lib/scoring/masterPlan";
 import { askAssistant } from "@/lib/ai/converse";
 import { decideAction, toCard, type ActionCard } from "@/lib/ai/actions/engine";
-import { TELEGRAM_SOURCE, blockedInTelegram, dropApprovalLine, hashCode, readUpdate, redact, splitMessage, telegramPrompt, toTelegramHtml, webhookSecret, type Incoming } from "@/lib/telegram";
+import { lookUpAccountData } from "@/lib/ai/actions/accountData";
+import { TELEGRAM_SOURCE, dropApprovalLine, hashCode, readUpdate, splitMessage, telegramPrompt, toTelegramHtml, webhookSecret, type Incoming } from "@/lib/telegram";
 
 // The owner's private Telegram bot. It is the same assistant as in the app (lib/ai/converse.ts), for ONE linked
 // Telegram account and ONE Command Suite account. Nothing runs without a tap on Approve.
@@ -89,7 +90,7 @@ export async function claimUpdate(updateId: number): Promise<boolean> {
 type Buttons = ({ text: string; callback_data: string } | { text: string; url: string })[][];
 
 async function say(chat: number, text: string, buttons?: Buttons) {
-  const parts = splitMessage(redact(text));
+  const parts = splitMessage(text);
   for (let i = 0; i < parts.length; i++) {
     const extra = { chat_id: chat, link_preview_options: { is_disabled: true }, ...(buttons && i === parts.length - 1 ? { reply_markup: { inline_keyboard: buttons } } : {}) };
     try {
@@ -114,7 +115,7 @@ async function sayCard(chat: number, c: ActionCard) {
 }
 
 const HELP = (name: string) =>
-  `I'm ${name}, your Command Suite assistant. Ask me what's on your plate, or tell me what you need: a task, a reminder, an email draft, a pipeline move.\n\nWhen I prepare something, you'll see Approve and Cancel buttons. Nothing happens until you tap Approve.\n\n/waiting shows what still needs your approval.\n\nClient coaching records, bank details and team access stay inside the app.`;
+  `I'm ${name}, your Command Suite assistant. Ask me what's on your plate, or tell me what you need: a task, a reminder, an email draft, a pipeline move.\n\nWhen I prepare something, you'll see Approve and Cancel buttons. Nothing happens until you tap Approve.\n\n/waiting shows what still needs your approval.`;
 
 async function connect(from: number, code: string) {
   const db = createServerClient();
@@ -135,7 +136,7 @@ async function answer(link: Link, from: number, text: string) {
   try {
     const out = await askAssistant({
       message: text, shown: text,
-      channel: { source: TELEGRAM_SOURCE, name: link.bot_name, prompt: telegramPrompt(link.bot_name), blocks: blockedInTelegram },
+      channel: { source: TELEGRAM_SOURCE, name: link.bot_name, prompt: telegramPrompt(link.bot_name), readTools: [lookUpAccountData] },
     });
     const cards = out.actions ?? [];
     const reply = dropApprovalLine(out.reply ?? "");
@@ -150,7 +151,7 @@ async function answer(link: Link, from: number, text: string) {
 async function waiting(planId: string, from: number) {
   const { data } = await createServerClient().from("assistant_actions").select("*").eq("master_plan_id", planId).eq("status", "proposed").order("created_at", { ascending: false }).limit(30);
   const all = ((data ?? []) as Record<string, unknown>[]).map(toCard);
-  const here = all.filter((c) => !blockedInTelegram(c.tool)).slice(0, 5);
+  const here = all.slice(0, 5);
   const more = all.length - here.length;
   if (!all.length) return say(from, "Nothing is waiting for your approval.");
   for (const c of here) await sayCard(from, c);
@@ -159,9 +160,7 @@ async function waiting(planId: string, from: number) {
 
 async function decide(planId: string, b: Extract<Incoming, { kind: "button" }>) {
   await tg("answerCallbackQuery", { callback_query_id: b.callbackId }).catch(() => null); // stops the button's spinner
-  const { data: row } = await createServerClient().from("assistant_actions").select("tool").eq("id", b.actionId).eq("master_plan_id", planId).maybeSingle();
-  if (!row || blockedInTelegram(row.tool as string)) return say(b.from, "That one can only be handled in the app: [Waiting for your approval](/assistant-approvals)");
-  const out = await decideAction(b.actionId, b.decision, planId, TELEGRAM_SOURCE);
+  const out = await decideAction(b.actionId, b.decision, planId);
   // Handled either way: take the buttons off so it cannot be tapped again.
   if (b.messageId) await tg("editMessageReplyMarkup", { chat_id: b.from, message_id: b.messageId, reply_markup: { inline_keyboard: [] } }).catch(() => null);
   if (!out.ok) return say(b.from, out.error);

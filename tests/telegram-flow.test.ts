@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import OpenAI from "openai";
+import { ACTION_TOOLS } from "../src/lib/ai/actions/registry";
 
 // A rehearsal of the whole Telegram path with a pretend Telegram, database and AI (nothing real is contacted).
 process.env.AUTH_ENABLED = "true";
@@ -18,7 +19,7 @@ type Row = Record<string, unknown>;
 const db: Record<string, Row[]> = {
   profiles: [{ id: USER, email: "amilynne@amilynnecarroll.com", timezone: "America/Denver", assistant_name: "Mariposa" }],
   client_master_plans: [{ id: PLAN, user_id: USER, client_name: "Primary", client_email: "amilynne@amilynnecarroll.com" }],
-  assistant_messages: [{ master_plan_id: PLAN, source: "mariposa", role: "user", content: "IN-APP SECRET", archive_id: null, created_at: new Date().toISOString() }],
+  assistant_messages: [{ master_plan_id: PLAN, source: "mariposa", role: "user", content: "IN-APP CHAT", archive_id: null, created_at: new Date().toISOString() }],
 };
 const sent: { method: string; body: Row }[] = [];
 const prompts: string[] = [];
@@ -122,8 +123,8 @@ test("connect, chat, approve; everyone else is turned away", async () => {
   assert.match(JSON.stringify(card.reply_markup), new RegExp(`a:${action.id}`));
   assert.match(String(card.text), /Call Sumbal/);
   assert.match(prompts[0], /Your name here is Eloise/);
-  assert.ok(!prompts[0].includes("IN-APP SECRET"), "in-app chat history stays in the app");
-  assert.ok(!JSON.stringify(calls[0].tools).includes('"portal_status"'));
+  assert.ok(prompts[0].includes("IN-APP CHAT"), "the conversation carries over from the app");
+  assert.equal((calls[0].tools as unknown[]).length, ACTION_TOOLS.length + 1, "every in-app tool, plus the whole-account look-up");
 
   // A stranger tapping it does nothing. Babs tapping it creates the task, once.
   await handleUpdate(tap(666, `a:${action.id}`));
@@ -136,20 +137,16 @@ test("connect, chat, approve; everyone else is turned away", async () => {
   await handleUpdate(tap(BABS, `a:${action.id}`));
   assert.equal(db.tasks.length, 1);
 
-  // A blocked tool is refused even if the AI asks for it anyway, and so is a button for one.
-  ai = { content: null, tool_calls: [{ id: "t2", type: "function", function: { name: "add_portal_item", arguments: "{}" } }] };
-  await handleUpdate(text(BABS, "add homework for Jane"));
-  assert.match(prompts.at(-1)!, /Not available here/);
-  assert.equal(db.assistant_actions.length, 1);
+  // What was prepared in the app can be approved here too.
   const portal = { id: crypto.randomUUID(), master_plan_id: PLAN, tool: "add_portal_item", status: "proposed", args: {}, preview: { title: "Homework for Jane", lines: [] }, created_at: new Date().toISOString() };
   db.assistant_actions.push(portal);
-  await handleUpdate(tap(BABS, `a:${portal.id}`));
-  assert.equal(portal.status, "proposed");
   await handleUpdate(text(BABS, "/waiting"));
-  assert.ok(!said().some((t) => t.includes("Homework for Jane")));
+  assert.ok(said().some((t) => t.includes("Homework for Jane")));
+  await handleUpdate(tap(BABS, `c:${portal.id}`));
+  assert.equal(portal.status, "cancelled");
 
   // Another account's prepared action cannot be touched.
-  const other = { ...portal, id: crypto.randomUUID(), tool: "create_task", master_plan_id: crypto.randomUUID() };
+  const other = { ...portal, status: "proposed", id: crypto.randomUUID(), tool: "create_task", master_plan_id: crypto.randomUUID() };
   db.assistant_actions.push(other);
   await handleUpdate(tap(BABS, `a:${other.id}`));
   assert.equal(other.status, "proposed");

@@ -9,9 +9,10 @@ import { currentMailOwner } from "@/lib/mailOwner";
 import { buildAssistantKnowledge, loadHistory, saveTurn, assistantSystemPrompt } from "@/lib/ai/assistantContext";
 import { memberAiGate } from "@/lib/ai/memberCap";
 import { createServerClient } from "@/lib/supabase/server";
-import { openAiToolDefs } from "@/lib/ai/actions/registry";
+import { openAiToolDefs, toolDef } from "@/lib/ai/actions/registry";
 import { approvedHelpFor } from "@/lib/ai/helpSuggestions";
-import { handleToolCall, type ActionCard } from "@/lib/ai/actions/engine";
+import { handleToolCall, runRead, type ActionCard } from "@/lib/ai/actions/engine";
+import type { ActionTool } from "@/lib/ai/actions/types";
 import { sessionUser } from "@/lib/authz";
 import { claimsDone, NOT_YET_SENT } from "@/lib/ai/approvalClaim";
 
@@ -20,10 +21,10 @@ import { claimsDone, NOT_YET_SENT } from "@/lib/ai/approvalClaim";
 
 /** Set when the question comes from somewhere other than the in-app chat. */
 export interface AssistantChannel {
-  source: string; // saved with each message; only this channel's own turns are read back as history
+  source: string; // saved with each message
   name?: string; // what the assistant is called there
-  prompt: string; // how to reply there, and what stays out
-  blocks: (tool: string) => boolean; // tools that are never offered or run there
+  prompt: string; // how to reply there
+  readTools?: ActionTool[]; // extra look-ups offered only there
 }
 
 export interface AssistantAnswer {
@@ -108,7 +109,7 @@ export async function askAssistant(input: { message: string; shown: string; page
     const planId = await resolveMasterPlanId();
     const tz = await resolveUserTimeZone(input.tz ?? null);
     const [knowledge, history] = planId
-      ? await Promise.all([buildAssistantKnowledge(planId, tz, { mailOwnerId: await currentMailOwner() }), loadHistory(planId, tz, channel ? { source: channel.source } : {})])
+      ? await Promise.all([buildAssistantKnowledge(planId, tz, { mailOwnerId: await currentMailOwner() }), loadHistory(planId, tz)])
       : [{ text: "", answered: 0 }, []];
 
     const openai = aiClient(key);
@@ -124,6 +125,7 @@ export async function askAssistant(input: { message: string; shown: string; page
     const ctx = canAct ? { planId: planId as string, userEmail: (await sessionUser())?.email ?? null, db: createServerClient() } : null;
     let reply = "";
     let nudged = false;
+    const extra = channel?.readTools ?? [];
     const usedOnce = new Set<string>();
     // Looking things up and preparing cards can take several steps (read the item, check the campaign, check
     // replies, then prepare). The LAST step never offers tools, so she always has to write her answer.
@@ -138,7 +140,7 @@ export async function askAssistant(input: { message: string; shown: string; page
         messages,
         max_tokens: canAct ? 1600 : 700,
         temperature: 0.5,
-        ...(canAct && !lastRound ? { tools: openAiToolDefs(channel?.blocks) } : {}),
+        ...(canAct && !lastRound ? { tools: [...openAiToolDefs(), ...extra.map(toolDef)] } : {}),
       });
       const msg = completion.choices[0]?.message;
       reply = msg?.content?.trim() ?? "";
@@ -156,7 +158,8 @@ export async function askAssistant(input: { message: string; shown: string; page
       messages.push({ role: "assistant", content: msg?.content ?? null, tool_calls: msg!.tool_calls });
       for (const c of calls) {
         const once = c.function.name === "fill_plan_answers";
-        const out = channel?.blocks(c.function.name) ? "Not available here. Tell them this one stays inside the Command Suite, and to open the app for it." : once && usedOnce.has(c.function.name) ? "Already prepared in this reply; do not call it again." : await handleToolCall(c.function.name, pinPlan(c.function.name, c.function.arguments, page, message), ctx, cards);
+        const extraTool = extra.find((t) => t.name === c.function.name);
+        const out = once && usedOnce.has(c.function.name) ? "Already prepared in this reply; do not call it again." : extraTool ? await runRead(extraTool, c.function.arguments, ctx) : await handleToolCall(c.function.name, pinPlan(c.function.name, c.function.arguments, page, message), ctx, cards);
         if (once) usedOnce.add(c.function.name);
         messages.push({ role: "tool", tool_call_id: c.id, content: out });
       }
