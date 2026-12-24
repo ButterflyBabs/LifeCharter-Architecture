@@ -5,7 +5,7 @@
 After shipping any change, update ALL of these in the same turn, unasked, and say what changed in each:
 
 1. **LCCS Academy** (`src/content/academy`): the lessons and quiz questions that teach the changed feature.
-2. LCCS Feature Directory
+2. LCCS Feature Directory: **do not update it.** See the rule below. Put suggested wording in your reply instead.
 3. User Guide (`src/lib/userGuide/entries.ts`)
 4. Help (`src/lib/knowledgeBase.ts`, `src/app/help`)
 5. What's New
@@ -14,6 +14,12 @@ After shipping any change, update ALL of these in the same turn, unasked, and sa
 8. LCCS Tasks and Projects
 
 Client-facing places (User Guide, Help, What's New, the assistant, the Starter Guide, and client lessons) only change when a client's own account is affected.
+
+## The Feature Directory is Babs's and Eloise's alone (Babs, 2026-12-24)
+
+- Only Babs, or Eloise with Babs's approval, updates the LCCS Feature Directory. Claude never edits it, wherever it lives (the old Claude page or the page inside the Command Suite), and never writes to its table, unless Babs asks for that exact change in the conversation.
+- It describes Babs's own account and the product. Never base an entry or a change on an individual client's account, and never put a client's, contact's or team member's name, email or details in it.
+- After shipping a change, suggest an entry in your reply (name, area, where, what it does, AI support) for Babs or Eloise to add.
 
 ## Keeping the LCCS Academy current
 
