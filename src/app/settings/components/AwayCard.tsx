@@ -74,7 +74,7 @@ export default function AwayCard() {
       <CardContent className="space-y-4 p-6">
         <div>
           <h3 className="text-lg font-semibold">Out of office</h3>
-          <p className="text-sm text-muted-foreground">Going away? Pick your dates and the Suite covers for you. Your clients' emails, sequences, events and booking reminders keep running.</p>
+          <p className="text-sm text-muted-foreground">Going away? Pick your dates and the Suite covers for you. Your clients&apos; emails, sequences, events and booking reminders keep running.</p>
         </div>
         {!loaded ? (
           <p className="text-sm text-muted-foreground">Loading…</p>
@@ -104,11 +104,11 @@ export default function AwayCard() {
               {box("autoReply", "Answer portal messages for me", "A client who messages you in their portal gets your note back once. You still get their message.")}
               {box("pauseNudges", "Pause my reminder emails", "Your daily alerts, task reminders and to-do emails stop until you're back.")}
             </div>
-            <p className="text-xs text-muted-foreground">Your Gmail or Outlook inbox needs its own vacation responder. The Suite can't answer email sent straight to your inbox.</p>
+            <p className="text-xs text-muted-foreground">Your Gmail or Outlook inbox needs its own vacation responder. The Suite can&apos;t answer email sent straight to your inbox.</p>
             {msg && <p className={`text-sm ${msg.ok ? "text-emerald-700" : "text-red-700"}`}>{msg.text}</p>}
             <div className="flex flex-wrap gap-2">
               <Button onClick={save} disabled={busy || !f.startsOn || !f.endsOn}>{saved ? "Save changes" : "Set my away dates"}</Button>
-              {saved && <Button variant="outline" onClick={clear} disabled={busy}>I'm back (turn off)</Button>}
+              {saved && <Button variant="outline" onClick={clear} disabled={busy}>I&apos;m back (turn off)</Button>}
             </div>
           </>
         )}

@@ -106,7 +106,7 @@ export default function LandingPages() {
 
   if (!data) return <div className="p-6 text-sm text-muted-foreground">Loading your landing pages…</div>;
   const page = editing ? data.pages.find((p) => p.id === editing) : null;
-  if (page) return <Editor key={page.id} page={page} data={data} urls={urls(page.slug)} onBack={() => { setEditing(null); load(); }} onChanged={load} />;
+  if (page) return <Editor key={page.id} page={page} data={data} onBack={() => { setEditing(null); load(); }} onChanged={load} />;
 
   const list = data.pages.filter((p) => (showArchived ? p.status === "archived" : p.status !== "archived"));
   return (
@@ -203,7 +203,7 @@ const DRAFT_FIELDS: { key: keyof Content; label: string }[] = [
 ];
 const show = (v: unknown) => (Array.isArray(v) ? v.map((x) => (typeof x === "string" ? `• ${x}` : `${(x as { q: string }).q}\n${(x as { a: string }).a}`)).join("\n") : String(v ?? ""));
 
-function Editor({ page, data, urls, onBack, onChanged }: { page: Page; data: Data; urls: { suite: string; own: string | null }; onBack: () => void; onChanged: () => void }) {
+function Editor({ page, data, onBack, onChanged }: { page: Page; data: Data; onBack: () => void; onChanged: () => void }) {
   const t = page.template;
   const info = templateInfo(t);
   const [name, setName] = useState(page.name);

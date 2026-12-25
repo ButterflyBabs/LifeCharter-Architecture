@@ -386,7 +386,7 @@ function ReportView({ id, templates, settings, onChanged, onDeleted }: { id: str
           ))}
         </>
       )}
-      {emailing && report && <EmailClient r={r} report={report} template={t} onClose={() => setEmailing(false)} onReport={(next) => { setR({ ...r, report: next }); onChanged(); }} onContact={(c) => { setR({ ...r, contact_id: c.id, seq_contacts: c }); onChanged(); }} />}
+      {emailing && report && <EmailClient r={r} report={report} onClose={() => setEmailing(false)} onReport={(next) => { setR({ ...r, report: next }); onChanged(); }} onContact={(c) => { setR({ ...r, contact_id: c.id, seq_contacts: c }); onChanged(); }} />}
     </div>
   );
 }
@@ -562,7 +562,7 @@ function AddItem({ reportId, onReport, setMsg }: { reportId: string; onReport: (
 }
 
 // Preview what the client gets, edit the message, and email it from the signed-in person's own mailbox. What the preview shows is exactly what is sent.
-function EmailClient({ r, report, template, onClose, onReport, onContact }: { r: Full; report: VolantReport; template: VolantTemplate | null; onClose: () => void; onReport: (r: VolantReport) => void; onContact: (c: { id: string; first_name: string | null; last_name: string | null; email: string }) => void }) {
+function EmailClient({ r, report, onClose, onReport, onContact }: { r: Full; report: VolantReport; onClose: () => void; onReport: (r: VolantReport) => void; onContact: (c: { id: string; first_name: string | null; last_name: string | null; email: string }) => void }) {
   const [info, setInfo] = useState<{ to: string | null; from: string | null; subject: string; message: string; canSend: boolean; needsClient?: boolean; portalNote?: string; portalLink?: string | null; alreadyCopied?: boolean; portalItems?: number; brand?: { name: string; logoUrl: string | null } } | null>(null);
   const [err, setErr] = useState("");
   const [subject, setSubject] = useState("");

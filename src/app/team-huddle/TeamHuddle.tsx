@@ -287,7 +287,7 @@ export default function TeamHuddle({ bare = false }: { bare?: boolean }) {
       {note && <p className="mt-3 rounded-lg bg-[#2c6b3f]/10 px-3 py-2 text-sm text-[#2c6b3f] dark:text-[#7cc596]">{note}</p>}
       {error && me && <p className="mt-3 rounded-lg bg-[#b3422f]/10 px-3 py-2 text-sm text-[#b3422f] dark:text-[#f09a86]">{error}</p>}
 
-      {me?.viewAs && <p className="mt-3 rounded-lg bg-[#c9a227]/15 px-3 py-2 text-sm text-[#1a2b4a] dark:text-[#F8F5F0]">You are looking at this account's huddles as a viewer. Nothing can be changed from here.</p>}
+      {me?.viewAs && <p className="mt-3 rounded-lg bg-[#c9a227]/15 px-3 py-2 text-sm text-[#1a2b4a] dark:text-[#F8F5F0]">You are looking at this account&apos;s huddles as a viewer. Nothing can be changed from here.</p>}
       {owner && (
         <div className="mt-4">
           <button className={btn} onClick={() => setShowSettings((v) => !v)}>{showSettings ? "Hide settings" : "Customize for your team"}</button>
@@ -315,7 +315,7 @@ export default function TeamHuddle({ bare = false }: { bare?: boolean }) {
                 <button className={btn} disabled={!cur || busy === "template"} onClick={() => void saveTemplate(false)}>Use this agenda for every new huddle</button>
                 <button className={btn} disabled={busy === "template"} onClick={() => void saveTemplate(true)}>Go back to the standard agenda</button>
               </div>
-              <p className="mt-2 text-xs text-[#5d6b7a] dark:text-[#b8c2cf]">Change the sections, minutes and prompts on any huddle below until the agenda fits how your team really meets, then press "Use this agenda for every new huddle". Open to-dos always carry over.</p>
+              <p className="mt-2 text-xs text-[#5d6b7a] dark:text-[#b8c2cf]">Change the sections, minutes and prompts on any huddle below until the agenda fits how your team really meets, then press &quot;Use this agenda for every new huddle&quot;. Open to-dos always carry over.</p>
             </div>
           )}
         </div>
@@ -556,7 +556,7 @@ export default function TeamHuddle({ bare = false }: { bare?: boolean }) {
                 <button className={btn} onClick={emailAgenda} disabled={busy === "email" || !cur || access.length === 0}>
                   {busy === "email" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />} Email this agenda to everyone above
                 </button>
-                <span className="text-xs text-[#5d6b7a] dark:text-[#b8c2cf]">The test goes only to you, marked TEST, so you can see exactly what your team will get. "Email this agenda" sends the same email to everyone above.</span>
+                <span className="text-xs text-[#5d6b7a] dark:text-[#b8c2cf]">The test goes only to you, marked TEST, so you can see exactly what your team will get. &quot;Email this agenda&quot; sends the same email to everyone above.</span>
               </div>
             </div>
           )}

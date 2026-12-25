@@ -29,6 +29,8 @@ export async function GET(request: Request) {
     const { doc, signers } = await loadDoc(db, id);
     if (!doc || doc.master_plan_id !== a.planId) return NextResponse.json({ error: "Not found." }, { status: 404 });
     const { data: events } = await db.from("sign_events").select("event, signer_id, detail, ip, at").eq("document_id", id).order("at");
+    // code_hash and signature_image are named only to leave them out of what is sent.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     return NextResponse.json({ doc, signers: signers.map(({ code_hash: _c, signature_image: _i, ...s }) => s), events: events ?? [], placeholders: placeholders(doc.body || "") }, { headers: { "Cache-Control": "no-store" } });
   }
   const [{ data: docs }, { data: signers }, { data: tpls }, { data: offers }] = await Promise.all([

@@ -16,7 +16,6 @@ import {
   Mail,
   Sparkles,
   Calendar,
-  ArrowRight,
   MoreHorizontal,
   Bell,
   ChevronRight,

@@ -51,7 +51,7 @@ export default function YearInReview() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Year in review</h1>
-          <p className="text-sm text-muted-foreground">Your year on one page, from what's already in your Suite. Share it with a private link.</p>
+          <p className="text-sm text-muted-foreground">Your year on one page, from what&apos;s already in your Suite. Share it with a private link.</p>
         </div>
         <label className="text-sm">
           <span className="mr-2">Year</span>

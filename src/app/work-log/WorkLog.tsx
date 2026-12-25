@@ -474,7 +474,7 @@ export default function WorkLog() {
           {reviewer && d.team && (
             <section className={card} aria-label="Hourly rates">
               <h2 className={h2}>Hourly rates and weekly goals</h2>
-              <p className={`${muted} mb-3`}>Only you see the rates. A rate applies to every day that is not yet approved. Approved days keep the rate they were approved at. Leave the rate empty for someone paid a flat amount. A weekly hours goal shows that person their own progress and shows you everyone's.</p>
+              <p className={`${muted} mb-3`}>Only you see the rates. A rate applies to every day that is not yet approved. Approved days keep the rate they were approved at. Leave the rate empty for someone paid a flat amount. A weekly hours goal shows that person their own progress and shows you everyone&apos;s.</p>
               {d.team.length === 0 && <p className={muted}>Add team members in Settings to set their rates.</p>}
               <ul className="space-y-2">
                 {d.team.map((m) => (

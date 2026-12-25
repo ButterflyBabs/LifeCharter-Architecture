@@ -79,7 +79,6 @@ export default function DmPipeline({ purpose = "outreach", embedded = false }: {
   const [overTab, setOverTab] = useState<string | null>(null);
   const [cards, setCards] = useState<Card[] | null>(null);
   const [today, setToday] = useState("");
-  const [nextSession, setNextSession] = useState<string | null>(null);
   const [personalLinkUrl, setPersonalLinkUrl] = useState("");
   const [addGoal, setAddGoal] = useState<AddGoal | null>(null);
   const [dmUsage, setDmUsage] = useState<Record<string, DmUse>>({});
@@ -139,7 +138,6 @@ export default function DmPipeline({ purpose = "outreach", embedded = false }: {
       setStagesByBoard(d.stagesByBoard ?? {});
       setCards(d.cards ?? []);
       setToday(d.today ?? "");
-      setNextSession(d.nextSession ?? null);
       setPersonalLinkUrl(d.personalLinkUrl ?? "");
       setAddGoal(d.addGoal ?? null);
       setDmUsage(d.dmUsage ?? {});
@@ -466,7 +464,6 @@ export default function DmPipeline({ purpose = "outreach", embedded = false }: {
             card={c}
             script={sc}
             stages={stages}
-            sessionIso={nextSession}
             onClose={() => setSending(null)}
             onDone={(saved, note, use) => { setCards((cs) => (cs ?? []).map((x) => (x.id === saved.id ? { ...x, ...saved, dm_count: (x.dm_count ?? 0) + 1 } : x))); setSending(null); setOpenId(null); setMsg(note); if (use) setDmUsage(use); }}
             usage={dmUsage[c.platform ?? ""]}
@@ -1324,10 +1321,9 @@ function DmSentPick({ card, scripts, stages, onPick }: { card: Card; scripts: Sc
 
 const TITLE_WORDS = /^(dr|mr|mrs|ms|prof|rev|col|colonel)\.?$/i;
 const firstNameOf = (name: string) => name.split(",")[0].split(/\s+/).find((w) => w && !TITLE_WORDS.test(w) && !w.startsWith("(")) ?? name;
-const niceDate = (iso: string) => new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/Denver" }).format(new Date(iso));
 
-// The message for one card: the script with their name, the session date and their personal link filled in.
-function fillScript(card: Card, script: ScriptLite, sessionDate: string): string {
+// The message for one card: the script with their name and their personal link filled in.
+function fillScript(card: Card, script: ScriptLite): string {
   let t = script.content ?? "";
   if (/new connection opener/i.test(script.title)) {
     const m = (card.notes ?? "").match(/Connection note:\s*([^\n]+)/);
@@ -1347,9 +1343,8 @@ function nextStageKey(title: string, stages: Stage[]): string | null {
   return null;
 }
 
-export function SendDm({ card, script, stages, sessionIso, onClose, onDone, post, standalone, usage }: { standalone?: boolean; card: Card; script: ScriptLite; stages: Stage[]; sessionIso: string | null; onClose: () => void; onDone: (c: Card, note: string, usage?: Record<string, DmUse>) => void; post: Post; usage?: DmUse }) {
-  const [sessionDate, setSessionDate] = useState(sessionIso ? niceDate(sessionIso) : "");
-  const [text, setText] = useState(() => fillScript(card, script, sessionIso ? niceDate(sessionIso) : ""));
+export function SendDm({ card, script, stages, onClose, onDone, post, standalone, usage }: { standalone?: boolean; card: Card; script: ScriptLite; stages: Stage[]; onClose: () => void; onDone: (c: Card, note: string, usage?: Record<string, DmUse>) => void; post: Post; usage?: DmUse }) {
+  const [text, setText] = useState(() => fillScript(card, script));
   const cur = stages.find((s) => s.id === card.stage_id);
   const suggestKey = nextStageKey(script.title, stages);
   const suggested = stages.find((s) => s.key === suggestKey);
@@ -1362,7 +1357,7 @@ export function SendDm({ card, script, stages, sessionIso, onClose, onDone, post
   const left = Array.from(new Set(text.match(/\[[^\]]+\]/g) ?? []));
   const short = dmLabel(script.title);
   // The assistant rewrites this one message for this one person; they read it before they copy it.
-  const original = useMemo(() => fillScript(card, script, sessionIso ? niceDate(sessionIso) : ""), [card, script, sessionIso]);
+  const original = useMemo(() => fillScript(card, script), [card, script]);
   const [ask, setAsk] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
   const [aiNote, setAiNote] = useState("");
@@ -1677,7 +1672,7 @@ function CardQualify({ card, onAngle, onScored }: { card: Card; onAngle: (text: 
           <label className="block text-xs font-medium text-[#5a6472]">Have they engaged with you before? (optional)
             <Input value={warm} onChange={(e) => setWarm(e.target.value)} placeholder="e.g. accepted my connection, commented last week" />
           </label>
-          <label className="block text-xs font-medium text-[#5a6472]">What do you know about them that isn't on the profile? (optional)
+          <label className="block text-xs font-medium text-[#5a6472]">What do you know about them that isn&apos;t on the profile? (optional)
             <textarea rows={2} value={context} onChange={(e) => setContext(e.target.value)} className={box} placeholder="e.g. A referral. Her company is about to ask for coaching proposals." />
           </label>
           {err && <p className="text-sm text-[#A4523C]">{err}</p>}

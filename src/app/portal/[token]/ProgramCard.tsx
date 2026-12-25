@@ -38,7 +38,9 @@ export default function ProgramCard({ p, token, act }: { p: Program; token: stri
     setBusy(true);
     const ok = await act({ action: "program-post", programId: p.id, body, parentId });
     setBusy(false);
-    if (ok) parentId ? setReply({ ...reply, [parentId]: "" }) : setPost("");
+    if (!ok) return;
+    if (parentId) setReply({ ...reply, [parentId]: "" });
+    else setPost("");
   }
 
   return (

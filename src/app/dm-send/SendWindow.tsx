@@ -49,7 +49,6 @@ export default function SendWindow() {
         card={data.card}
         script={data.script}
         stages={data.stages}
-        sessionIso={data.nextSession}
         post={post}
         usage={data.usage[data.card.platform ?? ""]}
         onClose={() => window.close()}
