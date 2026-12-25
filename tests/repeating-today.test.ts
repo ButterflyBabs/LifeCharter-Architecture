@@ -18,4 +18,6 @@ test("a web address in the title becomes the link", () => {
   assert.deepEqual([a.title, a.href], ["Review the page", "https://example.com/page/1"]);
   assert.equal(b.href, "https://example.com/x");
   assert.equal(c.href, null);
+  const [d] = repeatingToday([row({ title: "Approve it: https://example.com/" })], new Set(), "2026-12-28");
+  assert.deepEqual([d.title, d.href], ["Approve it", "https://example.com/"]);
 });

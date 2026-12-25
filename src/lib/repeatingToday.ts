@@ -13,7 +13,7 @@ export interface RepeatingItem {
   schedule: string;
 }
 
-const LINK = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s<>"]+/i;
+const LINK = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s<>"]*/i;
 
 // The repeating tasks due on a calendar day (YYYY-MM-DD) and not checked off yet, timed ones first.
 // A web address written in the title becomes the link and is left out of the words.
