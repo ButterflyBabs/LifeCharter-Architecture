@@ -18,6 +18,12 @@ export interface ColdStep {
   // A follow-up whose normal gap would land after that day goes sooner (never closer than MIN_GAP_DAYS to the one before);
   // if even that is too late it is skipped, and nothing goes out for it after the day.
   by?: string;
+  // Words that stop being true after a day (YYYY-MM-DD, in the series' time zone), such as ", starting January 6". They are taken out after it.
+  expires?: { text: string; after: string };
+}
+
+export function dropExpired(text: string, step: ColdStep, todayYmd: string): string {
+  return step.expires?.text && todayYmd > step.expires.after ? text.split(step.expires.text).join("") : text;
 }
 
 export const MIN_GAP_DAYS = 2;
@@ -235,7 +241,9 @@ export function dueStep(sent: { step: number; sentAt: Date }[], steps: ColdStep[
   return null;
 }
 
-export const STOP_RE = /\b(unsubscribe|remove me|take me off|stop (emailing|sending|contacting|writing)|do not (contact|email|write)|don'?t (contact|email|write)|no thanks|no thank you|not interested|opt[- ]?out)\b/i;
+export const STOP_RE = /\b(unsubscribe|remove me|take me off|stop (emailing|sending|contacting|writing)|do not (contact|email|write)|don'?t (contact|email|write)|no,? ?thanks|no,? ?thank you|no,? ?t ?hx|not interested|no interest|opt[- ]?out)\b/i;
+// A reply that is, or opens with, just "Stop". Only looked for in what the person wrote, never in a subject line ("what would stop first?").
+const STOP_OPENING_RE = /^\W*(please,? )?stop\b(?! by\b)/i;
 const AUTO_RE = /^(automatic reply|auto[- ]?reply|autoreply|out of (the )?office|vacation)/i;
 const BOUNCE_FROM_RE = /(mailer-daemon|postmaster)@/i;
 const EMAIL_IN_TEXT = /[^\s<>(),;:"'[\]]+@[^\s<>(),;:"'[\]]+\.[a-z]{2,}/gi;
@@ -250,9 +258,31 @@ export function classifyMessage(m: { fromEmail: string; subject: string; preview
   }
   if (AUTO_RE.test(m.subject.trim())) return { kind: "auto" };
   // Only what the person wrote at the top counts, not the quoted copy of our own email below it.
-  const top = (m.preview || "").split(/\bOn .{5,60} wrote:|^>|-----Original/m)[0];
-  if (STOP_RE.test(m.subject) || STOP_RE.test(top)) return { kind: "stop" };
+  const top = (m.preview || "").split(/\bOn .{5,80} wrote:|^>|-----Original|\bFrom: .{3,120}\bSent: /m)[0];
+  if (STOP_RE.test(m.subject) || STOP_RE.test(top) || STOP_OPENING_RE.test(top.trim())) return { kind: "stop" };
   return { kind: "reply" };
+}
+
+// People often answer from a different address than the one we wrote to. This finds whose card a reply belongs to when the address is
+// not on the board: the subject must be one we sent that person, and either the business domain or the full name must match just one card.
+const FREE_MAIL = /^(gmail|googlemail|yahoo|hotmail|outlook|live|msn|icloud|me|mac|aol|proton|protonmail|comcast)\./i;
+const plainName = (x: string) => x.toLowerCase().normalize("NFD").replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+export function replySubject(subject: string): string | null {
+  const m = /^\s*(?:re|aw|sv)\s*:\s*(.+)$/i.exec(subject);
+  return m ? m[1].replace(/^(?:re\s*:\s*)+/i, "").trim() : null;
+}
+export function businessDomain(email: string): string | null {
+  const d = email.toLowerCase().split("@")[1] ?? "";
+  return d && !FREE_MAIL.test(d) ? d : null;
+}
+export function matchOtherAddress<T extends { name: string; email: string | null }>(from: { email: string; name: string }, sentToWithSubject: T[]): T | null {
+  const d = businessDomain(from.email);
+  const sameDomain = d ? sentToWithSubject.filter((c) => c.email?.toLowerCase().endsWith("@" + d)) : [];
+  if (sameDomain.length === 1) return sameDomain[0];
+  const n = plainName(from.name);
+  if (!n.includes(" ")) return null;
+  const sameName = sentToWithSubject.filter((c) => plainName(c.name) === n);
+  return sameName.length === 1 ? sameName[0] : null;
 }
 
 export function footer(address: string, unsubUrl: string): string {

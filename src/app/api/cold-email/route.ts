@@ -49,6 +49,7 @@ export async function GET() {
     boardName: board?.name ?? null,
     globalOn: switchOn,
     enabled: Boolean(s?.enabled),
+    hold: Boolean(s?.hold),
     house: a.house,
     steps: ((s?.steps as ColdStep[] | undefined) ?? []).length ? s!.steps : a.house ? DEFAULT_STEPS : STARTER_STEPS,
     bookingUrl: (s?.booking_url as string | null) ?? "",
@@ -86,7 +87,8 @@ export async function POST(request: Request) {
       const body = clean(x.body, 4000);
       const was = storedSteps[i];
       const keep = was?.variants?.length && was.subject === subject && was.body === body ? { variants: was.variants } : {};
-      return { day: Math.max(0, Math.min(60, Math.round(Number(x.day) || 0))) * (i === 0 ? 0 : 1), subject, body, ...keep, ...(typeof x.by === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.by) ? { by: x.by } : {}) };
+      const until = was?.body === body && was?.expires ? { expires: was.expires } : {};
+      return { day: Math.max(0, Math.min(60, Math.round(Number(x.day) || 0))) * (i === 0 ? 0 : 1), subject, body, ...keep, ...until, ...(typeof x.by === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.by) ? { by: x.by } : {}) };
     }) : null;
     if (steps && steps.some((x) => !x.subject.trim() || !x.body.trim())) return NextResponse.json({ error: "Every email needs a subject and a message." }, { status: 400 });
     const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };

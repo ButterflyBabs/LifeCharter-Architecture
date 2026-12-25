@@ -973,7 +973,7 @@ function OutreachOverview({ refreshKey }: { refreshKey: string }) {
 
 
 type SenderRow = { id: string; account_key: string; email: string | null; daily_cap: number; paused: boolean; last_error: string | null; scanned_at: string | null; sentToday: number; todayCap: number };
-type ColdData = { house: boolean; bookingUrl: string; personalLinkUrl: string; boardId: string | null; globalOn: boolean; enabled: boolean; steps: { day: number; subject: string; body: string }[]; windowStart: number; windowEnd: number; weekdaysOnly: boolean; footer: string; startedOn: string | null; senders: SenderRow[]; connections: { accountKey: string; email: string | null; canReadMail: boolean }[]; sentTotal: number };
+type ColdData = { house: boolean; bookingUrl: string; personalLinkUrl: string; boardId: string | null; globalOn: boolean; enabled: boolean; hold?: boolean; steps: { day: number; subject: string; body: string }[]; windowStart: number; windowEnd: number; weekdaysOnly: boolean; footer: string; startedOn: string | null; senders: SenderRow[]; connections: { accountKey: string; email: string | null; canReadMail: boolean }[]; sentTotal: number };
 
 type VariantRow = { variant: string; people: number; emails_sent: number; replies: number; stops: number; registered: number; attended: number };
 
@@ -1099,7 +1099,7 @@ function ColdEmailSenderCard({ boardId }: { boardId: string | null }) {
       <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between text-left">
         <span className={HEAD_CLS}>
           Cold email sender{" "}
-          <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${d.enabled && d.globalOn ? "bg-[#2E7C83]/15 text-[#1F5E63]" : "bg-[#1a2b4a]/10 text-[#5a6472]"}`}>{d.enabled && d.globalOn ? "On" : "Off"}</span>
+          <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${d.enabled && d.globalOn && !d.hold ? "bg-[#2E7C83]/15 text-[#1F5E63]" : "bg-[#1a2b4a]/10 text-[#5a6472]"}`}>{d.hold ? "On hold" : d.enabled && d.globalOn ? "On" : "Off"}</span>
         </span>
         <span className="text-xs font-medium text-[#2E7C83]">{open ? "Hide" : "Set up"}</span>
       </button>
@@ -1194,6 +1194,7 @@ function ColdEmailSenderCard({ boardId }: { boardId: string | null }) {
               {d.enabled ? "Turn the sender off" : "Turn the sender on"}
             </Button>
             <span className="text-xs text-[#7a8a99]">{d.sentTotal} sent so far{d.startedOn ? ` · started ${d.startedOn}` : ""}</span>
+            {d.hold && <span className="text-xs text-[#A4523C]">On hold: replies are still read, and nothing is sent.</span>}
             {d.enabled && !d.globalOn && <span className="text-xs text-[#A4523C]">The Suite-wide cold email switch is off, so nothing is sent yet.</span>}
           </div>
           {note && (

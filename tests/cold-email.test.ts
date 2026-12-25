@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { movesForward } from "../src/lib/dmPipeline";
-import { DEFAULT_STEPS, type ColdStep, classifyMessage, dueStep, firstNameOf, inSendWindow, pickVariantKey, rampCap, render, stepText, varsFor, variantKeys } from "../src/lib/coldEmail";
+import { DEFAULT_STEPS, type ColdStep, businessDomain, classifyMessage, dropExpired, matchOtherAddress, replySubject, dueStep, firstNameOf, inSendWindow, pickVariantKey, rampCap, render, stepText, varsFor, variantKeys } from "../src/lib/coldEmail";
 
 test("the ramp starts small and never goes over the mailbox cap", () => {
   assert.equal(rampCap(0, 30), 5);
@@ -115,4 +115,31 @@ test("A/B variants: each card keeps one letter, the split is even, and fewer fol
   assert.deepEqual(stepText(DEFAULT_STEPS[0], null, []), { subject: DEFAULT_STEPS[0].subject, body: DEFAULT_STEPS[0].body, key: null });
   assert.equal(pickVariantKey("x", []), null);
   assert.deepEqual(variantKeys(DEFAULT_STEPS), []);
+});
+
+test("short and worded refusals are read as a request to stop", () => {
+  const me = "amilynne@amilynnecarroll.com";
+  const kind = (preview: string, subject = "Re: Last note from me, Sam") => classifyMessage({ fromEmail: "sam@x.com", subject, preview }, me).kind;
+  for (const t of ["Stop", "STOP!!\n\nSam Lee", "Please stop.", "no thx", "no t hx", "No, thank you.\n\nSent from my iPhone", "No, thanks", "No interest. Thank you.", "Stop On Mon, Nov 9, 2026 at 9:01 AM AmiLynne Carroll <a@b.com> wrote: Hi Sam"]) assert.equal(kind(t), "stop", t);
+  // Our own subject line and our own quoted words never count against the person.
+  assert.equal(kind("My email would stop first, honestly.", "Re: If you were away for two weeks, what would stop first?"), "reply");
+  assert.equal(kind('Tell me more. From: AmiLynne Carroll <a@b.com> Sent: Monday, January 4 To: Sam Hi Sam, reply "no thanks" and I will not write'), "reply");
+  assert.equal(kind("Stop by the office any time"), "reply");
+});
+
+test("a reply from another address finds the one person it can belong to", () => {
+  const cards = [{ name: "Kathy Sample", email: "support@examplestudio.test" }, { name: "Jon Mcexample", email: "jon@examplefirm.test" }, { name: "Ann Lee", email: "ann@gmail.com" }];
+  assert.equal(replySubject("RE: Re: Last note from me, Kathy"), "Last note from me, Kathy");
+  assert.equal(replySubject("Lunch?"), null);
+  assert.equal(businessDomain("ann@gmail.com"), null);
+  assert.equal(matchOtherAddress({ email: "kit@examplestudio.test", name: "Katherine Sample" }, cards)?.name, "Kathy Sample");
+  assert.equal(matchOtherAddress({ email: "jon@examplepartners.test", name: "Jon McExample" }, cards)?.email, "jon@examplefirm.test");
+  assert.equal(matchOtherAddress({ email: "other@gmail.com", name: "Someone Else" }, cards), null);
+  assert.equal(matchOtherAddress({ email: "x@y.com", name: "Ann Lee" }, [...cards, { name: "Ann Lee", email: "ann@z.com" }]), null);
+});
+
+test("words tied to a day come out after it", () => {
+  const step: ColdStep = { day: 0, subject: "s", body: "", expires: { text: ", starting January 6", after: "2027-01-06" } };
+  assert.equal(dropExpired("noon Mountain, starting January 6.", step, "2027-01-06"), "noon Mountain, starting January 6.");
+  assert.equal(dropExpired("noon Mountain, starting January 6.", step, "2027-01-07"), "noon Mountain.");
 });
