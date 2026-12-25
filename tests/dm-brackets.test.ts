@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { applyBrackets, bracketsIn, cleanValue, fillableBrackets } from "../src/lib/dmBrackets";
-import { dmLabel, isConnectionNote, partnerNextStage, partnerStep, scriptsForBoard } from "../src/lib/dmSteps";
+import { dmLabel, isConnectionNote, partnerNextStage, partnerStep, savedConnectionNote, scriptsForBoard } from "../src/lib/dmSteps";
 
 const MSG = "Thank you for telling me that, Eloise. [One sentence about what they said.]\n\nI'll be plain.";
 const B = "[One sentence about what they said.]";
@@ -60,4 +60,11 @@ test("each partner stage suggests the right message and the right next stage", (
   assert.equal(isConnectionNote("Partner DM · LinkedIn 1 · Connection note"), true);
   assert.equal(isConnectionNote("Partner DM · LinkedIn 2 · First message"), false);
   assert.equal(dmLabel("Partner DM · LinkedIn 2 · First message"), "LinkedIn 2 · First message");
+});
+
+test("a note saved on the card is used as written, on one line or several", () => {
+  assert.equal(savedConnectionNote("Coach\nConnection note: Hi Eloise, hello.\n[2026-12-25] Sent"), "Hi Eloise, hello.");
+  assert.equal(savedConnectionNote("Coach\nConnection note: “Hi Eloise.\nBabs”\n\n[2026-12-25] Sent"), "Hi Eloise.\nBabs");
+  assert.equal(savedConnectionNote("Coach"), null);
+  assert.equal(savedConnectionNote(null), null);
 });

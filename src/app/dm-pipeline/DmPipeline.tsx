@@ -10,7 +10,7 @@ import QualResult, { PriorityBadge, QualAdjust, type Qual } from "@/components/q
 import { QUALIFIER_OPEN_TO_ALL } from "@/lib/qualifier";
 import { LIST_TEMPLATE_CSV } from "@/lib/dmListParse";
 import { backdropClick } from "@/lib/backdropClick";
-import { NURTURE_TOTAL, PARTNER_DM, PLATFORM_NAMES, dmLabel, isConnectionNote, partnerNextStage, partnerStep, scriptsForBoard, stepOrder, suggestedStep } from "@/lib/dmSteps";
+import { NURTURE_TOTAL, PARTNER_DM, PLATFORM_NAMES, dmLabel, isConnectionNote, partnerNextStage, partnerStep, savedConnectionNote, scriptsForBoard, stepOrder, suggestedStep } from "@/lib/dmSteps";
 import { bracketsIn, fillableBrackets } from "@/lib/dmBrackets";
 import { EMAIL_LIST_TEMPLATE_CSV, mapPeople, parseCsv } from "@/lib/dmEmailList";
 
@@ -1330,9 +1330,9 @@ const firstNameOf = (name: string) => name.split(",")[0].split(/\s+/).find((w) =
 // The message for one card: the script with their name and their personal link filled in.
 function fillScript(card: Card, script: ScriptLite): string {
   let t = script.content ?? "";
-  if (/new connection opener/i.test(script.title)) {
-    const m = (card.notes ?? "").match(/Connection note:\s*([^\n]+)/);
-    if (m) return m[1].trim();
+  if (isConnectionNote(script.title)) {
+    const saved = savedConnectionNote(card.notes);
+    if (saved) return saved;
   }
   t = t.replace(/\[Name\]/g, firstNameOf(card.name));
   if (card.link_code) t = t.replace(/\[their personal link[^\]]*\]/gi, `https://lccommandsuite.com/m/${card.link_code}`);

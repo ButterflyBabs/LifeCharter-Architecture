@@ -38,6 +38,14 @@ export function scriptsForBoard<T extends { title: string }>(scripts: T[], stage
 /** A LinkedIn connection request note: it waits for them to accept, and it has a 200 character limit. */
 export const isConnectionNote = (title: string): boolean => /connection (opener|note)/i.test(title);
 
+/** A connection note already written for this person, kept in their card's notes: one line, or several lines inside “ ”. */
+export function savedConnectionNote(notes: string | null | undefined): string | null {
+  const t = notes ?? "";
+  const quoted = t.match(/Connection note:\s*“([^”]+)”/);
+  const line = t.match(/Connection note:\s*([^\n]+)/);
+  return (quoted?.[1] ?? line?.[1] ?? "").trim() || null;
+}
+
 /** The partner message a card is usually sent next: 1 note, 2 first message, 3 invitation, 4 last note, 5 answers a reply. */
 export function partnerStep(stageKey: string | null | undefined, lastTitle?: string | null): number | null {
   const last = PARTNER_DM.test(lastTitle ?? "") ? stepOrder(lastTitle as string) : 0;
