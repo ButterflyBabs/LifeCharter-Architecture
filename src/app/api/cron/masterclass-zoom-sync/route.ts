@@ -96,7 +96,7 @@ async function run(request: Request) {
         // Registrants also get their session's own tag, e.g. lcmc-oct-8-registered or lci-nov-12-registered.
         const followsUp = ev.key === "masterclass" || ev.key === "incubator"; // the MasterClass and the Incubator have session tags and a pipeline
         const tags = [followsUp ? `${ev.key}-registered` : `registered-${ev.key}`];
-        const occ = await cachedSchedule(ev.meetingId, scheduleCache).then((s) => registrantOccurrence(s, r.createTime || null)).catch(() => null);
+        const occ = await cachedSchedule(ev.meetingId, scheduleCache).then((s) => registrantOccurrence(s, r.createTime || null, new Date(), ev.key)).catch(() => null);
         if (occ && (ev.key === "masterclass" || ev.key === "incubator")) tags.push(sessionTag(occ.start, "registered", ev.key));
         const c = await upsertContact({ masterPlanId: housePlan, email: r.email, firstName: r.firstName || null, lastName: r.lastName || null, phone: r.phone || null, company: r.company || null, source: `zoom:${ev.key}`, tags }).catch(() => null);
         if (c) await logEvent(housePlan, c.id, "form", `Registered for ${ev.key === "incubator" ? "the LifeCharter Incubator" : ev.key === "founders-half-hour" ? "Founder's Half Hour" : "the Command Shift MasterClass"}`, { zoomMeeting: ev.meetingId }).catch(() => {});

@@ -188,6 +188,11 @@ export async function meetingSchedule(meetingId: string, now: Date = new Date())
   return { occurrences: list, next };
 }
 
+/** The session to advertise: at its start time (noon Mountain for the MasterClass) the page moves on to the following one. Pure. */
+export function sessionToAdvertise(occurrences: ZoomOccurrence[], now: Date = new Date()): ZoomOccurrence | null {
+  return [...occurrences].sort((a, b) => a.start.localeCompare(b.start)).find((o) => new Date(o.start).getTime() > now.getTime()) ?? null;
+}
+
 /** The next occurrence of a meeting that hasn't ended (start + duration > now), or null. */
 export async function nextOccurrence(meetingId: string, cache?: Map<string, Promise<ZoomSchedule>>): Promise<ZoomOccurrence | null> {
   return (await cachedSchedule(meetingId, cache)).next;

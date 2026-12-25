@@ -93,14 +93,16 @@ export async function tagSession(db: Db, housePlan: string, occ: ZoomOccurrence,
     db.from("zoom_registrant_syncs").select("email, registered_at, synced_at").eq("event_key", event),
     db.from("masterclass_followups").select("email, outcome, enrolled_at").eq("session_date", session).eq("event_key", event),
   ]);
-  // Registered for this session = signed up after the previous one started, up to the end of this one.
+  // Registered for this session = signed up after the previous one started, up to the end of this one. MasterClass: up to its start,
+  // because from noon the sign-up page is already registering people for next week (never a no-show for this one).
+  const cutoff = event === "masterclass" ? start : end;
   const everRegistered = new Set<string>();
   const registered = new Set<string>();
   for (const r of (regs ?? []) as { email: string; registered_at: string | null; synced_at: string | null }[]) {
     const e = r.email.trim().toLowerCase();
     everRegistered.add(e);
     const t = new Date(r.registered_at || r.synced_at || 0).getTime();
-    if (t >= prevStart && t <= end) registered.add(e);
+    if (t >= prevStart && t <= cutoff) registered.add(e);
   }
   // Nobody at all in Zoom's report means the report isn't in yet (or the session didn't run): tag no one.
   if (!(att ?? []).length) return { session, attended: 0, noShows: 0, skipped: "no attendance from Zoom yet" };

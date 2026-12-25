@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { meetingSchedule, masterclassMeetingId, isZoomConfigured } from "@/lib/zoom";
+import { meetingSchedule, masterclassMeetingId, isZoomConfigured, sessionToAdvertise } from "@/lib/zoom";
 import SignupForm from "./SignupForm";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export default async function MasterclassSignupPage() {
   if (isZoomConfigured()) {
     try {
       const schedule = await meetingSchedule(masterclassMeetingId());
-      next = schedule.next?.start ?? null;
+      next = sessionToAdvertise(schedule.occurrences)?.start ?? null; // moves to next week at noon, when class starts
       if (!next) console.error(`masterclass-signup: Zoom gave no upcoming session (${schedule.occurrences.length} listed, last ${schedule.occurrences.at(-1)?.start ?? "none"})`);
     } catch (e) {
       console.error("masterclass-signup: Zoom schedule failed:", (e as Error).message);

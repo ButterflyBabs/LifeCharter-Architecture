@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     const meetingId = ev === "incubator" ? incubatorMeetingId() : ev === "founders-half-hour" ? foundersHalfHourMeetingId() : masterclassMeetingId();
     try {
       const schedule = await meetingSchedule(meetingId);
-      start = registrantOccurrence(schedule, (reg.registered_at as string | null) || (reg.synced_at as string | null))?.start ?? (await nextOccurrence(meetingId).catch(() => null))?.start ?? null;
+      start = registrantOccurrence(schedule, (reg.registered_at as string | null) || (reg.synced_at as string | null), new Date(), ev)?.start ?? (await nextOccurrence(meetingId).catch(() => null))?.start ?? null;
     } catch {
       start = null;
     }

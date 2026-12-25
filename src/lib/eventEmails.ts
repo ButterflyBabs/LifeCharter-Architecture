@@ -129,10 +129,12 @@ export function renderEventEmail(o: { kind?: EmailKind; event: EventKey; templat
 // A recurring meeting lets one registration attend any occurrence. Reminders go
 // for the first occurrence still ahead when they registered — not every month
 // forever. Returns it only while it hasn't ended; otherwise null.
-export function registrantOccurrence(schedule: ZoomSchedule, registeredAt: string | null, now = new Date()): ZoomOccurrence | null {
+// The MasterClass page advertises next week from the moment class starts, so a MasterClass sign-up made during class
+// belongs to the next session. Other events keep taking sign-ups for the running session until it ends.
+export function registrantOccurrence(schedule: ZoomSchedule, registeredAt: string | null, now = new Date(), event?: EventKey): ZoomOccurrence | null {
   const reg = registeredAt ? new Date(registeredAt).getTime() : now.getTime();
   const end = (o: ZoomOccurrence) => new Date(o.start).getTime() + o.duration * 60_000;
-  const theirs = schedule.occurrences.find((o) => end(o) > reg) ?? null;
+  const theirs = schedule.occurrences.find((o) => (event === "masterclass" ? new Date(o.start).getTime() : end(o)) > reg) ?? null;
   if (!theirs || end(theirs) <= now.getTime()) return null;
   return theirs;
 }
@@ -236,7 +238,7 @@ export async function sendDueEventEmails(o: {
     const reg = byId.get(row.zoom_registrant_id);
     const contact = contactByEmail.get(row.email.trim().toLowerCase());
     if (!reg || !contact) continue;
-    const occ = registrantOccurrence(schedule, row.registered_at || reg.createTime || row.synced_at, now);
+    const occ = registrantOccurrence(schedule, row.registered_at || reg.createTime || row.synced_at, now, event);
     if (!occ) continue; // their session has ended
     summary.eligible++;
 
