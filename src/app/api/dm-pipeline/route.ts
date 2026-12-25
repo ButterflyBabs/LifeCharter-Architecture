@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { crmAccount } from "../crm/guard";
+import { dmLabel } from "@/lib/dmSteps";
 import { crossOriginBlocked } from "@/lib/security";
 import { resolveUserTimeZone } from "@/lib/userTimezone";
 import { upsertContact, logEvent, EMAIL_RE } from "@/lib/crm";
@@ -529,7 +530,7 @@ export async function POST(request: Request) {
     // Every DM sent counts on Sales Activities (this week's tally and goal) and, through it, toward the business health score.
     const day = dateIn(tz, 0);
     const act = `Outreach Pipelines · ${board.name} · card ${card.id}`;
-    const actTitle = `${(title || "DM").replace(/^(MasterClass|Command Seat|Incubator) DM · /, "").slice(0, 180)}${dmKind === "follow_up" ? " (follow-up)" : ""}`;
+    const actTitle = `${dmLabel(title || "DM").slice(0, 180)}${dmKind === "follow_up" ? " (follow-up)" : ""}`;
     const { data: dupe } = await db.from("sales_activities").select("id").eq("master_plan_id", a.planId).eq("type", "dm").eq("occurred_on", day).eq("title", actTitle).eq("notes", act).limit(1);
     if (!dupe?.length) {
       await db.from("sales_activities").insert({ master_plan_id: a.planId, type: "dm", contact_name: (saved.name as string) ?? "", contact_company: "", title: actTitle, priority: "warm", status: "completed", outcome: "", estimated_value: 0, occurred_on: day, notes: act }).then(({ error: e }) => { if (e) console.error("dm-sent activity:", e.message); });

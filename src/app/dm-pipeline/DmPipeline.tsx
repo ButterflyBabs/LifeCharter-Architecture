@@ -10,7 +10,8 @@ import QualResult, { PriorityBadge, QualAdjust, type Qual } from "@/components/q
 import { QUALIFIER_OPEN_TO_ALL } from "@/lib/qualifier";
 import { LIST_TEMPLATE_CSV } from "@/lib/dmListParse";
 import { backdropClick } from "@/lib/backdropClick";
-import { NURTURE_TOTAL, PLATFORM_NAMES, dmLabel, stepOrder, suggestedStep } from "@/lib/dmSteps";
+import { NURTURE_TOTAL, PARTNER_DM, PLATFORM_NAMES, dmLabel, isConnectionNote, partnerNextStage, partnerStep, scriptsForBoard, stepOrder, suggestedStep } from "@/lib/dmSteps";
+import { bracketsIn, fillableBrackets } from "@/lib/dmBrackets";
 import { EMAIL_LIST_TEMPLATE_CSV, mapPeople, parseCsv } from "@/lib/dmEmailList";
 
 type Board = { id: string; name: string; tag: string | null; sortOrder: number };
@@ -1290,19 +1291,21 @@ function DmLimitNote({ use, platform }: { use: DmUse; platform: string | null })
 }
 
 // "Send a DM": pick a script to see its message, copy it, and log it as sent. Shows the last one sent.
-function DmSentPick({ card, scripts, stages, onPick }: { card: Card; scripts: ScriptLite[]; stages: Stage[]; onPick: (scriptId: string) => void }) {
+function DmSentPick({ card, scripts: allScripts, stages, onPick }: { card: Card; scripts: ScriptLite[]; stages: Stage[]; onPick: (scriptId: string) => void }) {
+  const scripts = scriptsForBoard(allScripts, stages);
+  const partner = scripts.length > 0 && scripts.every((s) => PARTNER_DM.test(s.title));
   // This platform's scripts first, in pipeline order (1 Opener ... 8, then Nurture 1 to 5); everything else after.
   const byStep = (a: ScriptLite, b: ScriptLite) => stepOrder(a.title) - stepOrder(b.title) || a.title.localeCompare(b.title);
   const mine = (card.platform ? scripts.filter((s) => (s.platforms ?? []).includes(card.platform as string)) : []).sort(byStep);
   const rest = scripts.filter((s) => !mine.includes(s)).sort(byStep);
   const stageKey = stages.find((s) => s.id === card.stage_id)?.key ?? null;
   // A card in Nurture is on the 5-message series: the next message in it goes first in the list, with its due date.
-  const inNurture = stageKey === "nurture";
+  const inNurture = stageKey === "nurture" && !partner;
   const lastStep = Number((card.script_title ?? "").match(/\bNurture (\d)\b/i)?.[1] ?? 0);
   const nextStep = inNurture && lastStep < NURTURE_TOTAL ? lastStep + 1 : null;
   const nextScript = nextStep ? mine.find((s) => new RegExp(`\\bNurture ${nextStep}\\b`, "i").test(s.title)) : undefined;
   // The step this stage usually sends next (Opener from To reach out, Invite once they have accepted, and so on).
-  const want = suggestedStep(stageKey);
+  const want = partner ? partnerStep(stageKey, card.script_title) : suggestedStep(stageKey);
   const suggested = want ? mine.find((s) => stepOrder(s.title) === want) : undefined;
   const label = (s: ScriptLite) => dmLabel(s.title);
   const platformName = card.platform ? PLATFORM_NAMES[card.platform] ?? card.platform : "";
@@ -1338,6 +1341,10 @@ function fillScript(card: Card, script: ScriptLite): string {
 
 // Which stage the card usually moves to once this script has gone out.
 function nextStageKey(title: string, stages: Stage[]): string | null {
+  if (PARTNER_DM.test(title)) {
+    const key = partnerNextStage(title);
+    return key && stages.some((s) => s.key === key) ? key : null;
+  }
   // A LinkedIn connection note is a request, not a DM: it waits for them to accept.
   if (/connection opener/i.test(title) && stages.some((s) => s.key === "connect_sent")) return "connect_sent";
   if (/\b1 · /.test(title) || /^Personal DM angle$/.test(title)) return "sent";
@@ -1354,9 +1361,10 @@ export function SendDm({ card, script, stages, onClose, onDone, post, standalone
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   // A LinkedIn message can only go to someone who accepted the connection request. From "Connect request sent: waiting" the person must confirm they did.
-  const needsAccepted = card.platform === "LI" && cur?.key === "connect_sent" && !/new connection opener/i.test(script.title);
+  const needsAccepted = card.platform === "LI" && cur?.key === "connect_sent" && !isConnectionNote(script.title);
   const [accepted, setAccepted] = useState(false);
-  const left = Array.from(new Set(text.match(/\[[^\]]+\]/g) ?? []));
+  const left = bracketsIn(text);
+  const canFill = fillableBrackets(text).length > 0;
   const short = dmLabel(script.title);
   // The assistant rewrites this one message for this one person; they read it before they copy it.
   const original = useMemo(() => fillScript(card, script), [card, script]);
@@ -1381,6 +1389,27 @@ export function SendDm({ card, script, stages, onClose, onDone, post, standalone
     }
     setAiBusy(false);
   }
+  // They paste what the person wrote back, and the assistant fills in only the [brackets]. The rest of the message stays as written.
+  const [reply, setReply] = useState("");
+  const [fillNote, setFillNote] = useState("");
+  async function fillBrackets() {
+    setAiBusy(true);
+    setFillNote("");
+    try {
+      const r = await fetch("/api/dm-pipeline/customize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "fill", cardId: card.id, text, reply, scriptTitle: script.title }) });
+      const d = await r.json().catch(() => ({}));
+      if (d.needsKey) setFillNote("Connect your AI in Settings > AI to have your assistant fill in the brackets.");
+      else if (!r.ok || !d.message) setFillNote(d.error || "Couldn't fill them in just now.");
+      else {
+        setText(d.message);
+        const still = (d.left ?? []) as string[];
+        setFillNote(d.filled ? `Filled in. Read it before you copy it.${still.length ? ` Still yours to fill in: ${still.join("  ")}` : ""}` : `There wasn't enough to go on. ${reply.trim() ? "Fill it in yourself, or paste more of what they wrote." : "Paste what they wrote, or fill it in yourself."}`);
+      }
+    } catch {
+      setFillNote("Couldn't reach your assistant just now.");
+    }
+    setAiBusy(false);
+  }
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
@@ -1401,7 +1430,7 @@ export function SendDm({ card, script, stages, onClose, onDone, post, standalone
         {usage && <DmLimitNote use={usage} platform={card.platform} />}
         {card.platform === "LI" && (
           <p className="rounded-lg bg-[#c9a227]/10 px-3 py-2 text-xs text-[#6b5410] dark:text-[#e6d28a]">
-            {/new connection opener/i.test(script.title)
+            {isConnectionNote(script.title)
               ? "This is a connection request note, not a message. On their profile click Connect (it may be under More), choose Add a note, and paste. LinkedIn caps the note at 200 characters, and free accounts get only a few notes a month. Out of notes? Send the request with no note and use the Invite message once they accept."
               : "LinkedIn only lets you message someone once they have accepted your connection request. On a profile that isn't connected yet, the Message button opens a Sales Navigator upgrade, so send the Connect request first."}
           </p>
@@ -1411,6 +1440,18 @@ export function SendDm({ card, script, stages, onClose, onDone, post, standalone
           <span>{text.length} characters</span>
           {left.length > 0 && <span className="text-[#A4523C] font-medium">Still to fill in: {left.join("  ")}</span>}
         </div>
+        {(canFill || fillNote) && (
+          <div className="rounded-xl border border-[#c9a227]/50 bg-[#c9a227]/10 p-3 space-y-2">
+            <label htmlFor="dm-reply" className="block text-sm font-semibold text-[#1a2b4a] dark:text-[#F8F5F0]">What they wrote back</label>
+            <textarea id="dm-reply" rows={3} value={reply} maxLength={3000} onChange={(e) => setReply(e.target.value)} placeholder="Paste their reply here. No reply yet? Leave this empty and your assistant uses the notes on their card." className={`${box} text-sm`} />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button size="sm" disabled={aiBusy || !canFill} onClick={() => void fillBrackets()}>{aiBusy ? "Working…" : "Fill in the brackets"}</Button>
+              {!canFill && text !== original && <Button size="sm" variant="ghost" disabled={aiBusy} onClick={() => { setText(original); setFillNote(""); setAiNote(""); }}>Back to the original</Button>}
+              <span className="text-xs text-[#5a6472] dark:text-[#b8c2cf]">Only the brackets change. Your other words stay as they are.</span>
+            </div>
+            {fillNote && <p className="text-xs text-[#1F5E63] dark:text-[#8fd0d6]" role="status">{fillNote}</p>}
+          </div>
+        )}
         <div className="rounded-xl bg-[#2E7C83]/10 p-3 space-y-2">
           <p className="text-sm font-semibold text-[#1a2b4a] dark:text-[#F8F5F0]">Customize this message with your assistant</p>
           <div className="flex flex-wrap gap-2">
@@ -1418,7 +1459,7 @@ export function SendDm({ card, script, stages, onClose, onDone, post, standalone
               <Button key={p} size="sm" variant="outline" disabled={aiBusy} onClick={() => void customize(p)}>{p}</Button>
             ))}
             {text !== original && (
-              <Button size="sm" variant="ghost" disabled={aiBusy} onClick={() => { setText(original); setAiNote(""); }}>Back to the original</Button>
+              <Button size="sm" variant="ghost" disabled={aiBusy} onClick={() => { setText(original); setAiNote(""); setFillNote(""); }}>Back to the original</Button>
             )}
           </div>
           <div className="flex gap-2">

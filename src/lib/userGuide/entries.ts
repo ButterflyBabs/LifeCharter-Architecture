@@ -4199,12 +4199,12 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "href": "/dm-pipeline",
     "what": "Boards for tracking your DMs and other outreach, one person per card. Drag a card to its next stage and its follow-up, tag and timeline update on their own. You send each message yourself, and the Suite keeps count.",
     "ai": "Has an AI button",
-    "aiNote": "In the message window, your assistant can customize a message for one person, and the Prospect Qualifier section on a card can score them. Both use your own AI key. A customized message only fills the box, and nothing is sent or saved until you copy it and press I sent it. In chat, your assistant can also create pipelines and add or move people, and those changes wait behind Approve.",
+    "aiNote": "In the message window, your assistant can fill in the [brackets] from what the person wrote back, or customize the whole message for one person, and the Prospect Qualifier section on a card can score them. Both use your own AI key. A customized message only fills the box, and nothing is sent or saved until you copy it and press I sent it. In chat, your assistant can also create pipelines and add or move people, and those changes wait behind Approve.",
     "steps": [
       "Open Outreach Pipelines and choose a pipeline from the row at the top, or press New pipeline.",
       "Press Add a person. For many people at once, open Add people faster.",
       "On a card, use Choose a DM to send and pick one of your scripts. Scripts for the card's platform are listed first, in pipeline order, and the one that fits the column the card is in is suggested at the top.",
-      "In the small window, fill in anything in [brackets], press Copy message and Open their profile, then paste and send it yourself.",
+      "In the small window, fill in anything in [brackets]. If they wrote back, paste their reply under What they wrote back and press Fill in the brackets. Then press Copy message and Open their profile, and paste and send it yourself.",
       "Choose where to move them under After you send it, and press I sent it.",
       "Drag a card to its next stage at any time. Its follow-up date sets itself and becomes a task.",
       "To put someone on a different pipeline, press Move to another pipeline on their card (or in their card window), or drag their card up onto that pipeline's tab. Choose the pipeline and the stage to start them in, and press Move them."
@@ -4285,6 +4285,20 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
           "not yet",
           "customize message",
           "make it warmer"
+        ]
+      },
+      {
+        "id": "fill-in-the-brackets",
+        "title": "Fill in the brackets from their reply",
+        "body": "When a script has something in [brackets] that is about the person, the message window shows a What they wrote back box. Paste their reply and press Fill in the brackets. Your assistant fills in only the brackets, and every other word stays as you wrote it. With no reply, it uses the notes on their card. It leaves a bracket alone when it does not have enough to go on, and links, dates, times and prices are always left for you. The reply you paste is not saved. It uses your own AI key. Read the message before you copy it.",
+        "keywords": [
+          "fill in the brackets",
+          "what they wrote back",
+          "brackets",
+          "reply",
+          "someone replied",
+          "answer a dm",
+          "placeholder"
         ]
       },
       {

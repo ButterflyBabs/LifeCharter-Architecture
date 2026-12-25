@@ -1051,7 +1051,7 @@ export const FOUNDATIONS: Lesson[] = [
     track: "team-sales",
     dimension: "sales",
     title: "Outreach Pipelines",
-    minutes: 13,
+    minutes: 14,
     summary: "How DMs are tracked, and why the Suite never sends them for you.",
     sources: ["outreach-pipelines", "add-people-to-an-outreach-pipeline"],
     sections: [
@@ -1083,6 +1083,23 @@ export const FOUNDATIONS: Lesson[] = [
         heading: "You send every message",
         text: "Platforms do not let any app read or send DMs. Choose a DM on the card, fill in anything in [brackets], press Copy message and Open their profile, then paste and send it yourself. Press I sent it so it is logged. I sent it logs the DM on the card, their timeline and Sales Activities. Not yet closes the window with nothing logged.",
         tips: ["In the message window, your assistant can customize a message for one person: Make it warmer, Make it shorter, or type what to change. Back to the original undoes it. It only fills the box, and nothing is sent or saved until you copy it and press I sent it.", "On LinkedIn, send a connection request first and wait in Connect request sent: waiting until they accept. The message window will not log a DM from that stage until you tick that they have accepted."],
+      },
+      {
+        heading: "When someone writes back",
+        text: "A reply deserves an answer that shows you read it. If the script you pick has something about the person in [brackets], the message window shows a What they wrote back box. Paste their reply, and your assistant fills in the brackets for you. Every other word stays as you wrote it.",
+        steps: [
+          "On their card, use Choose a DM to send and pick the script that answers what they said.",
+          "Copy their reply from LinkedIn, Instagram or Facebook and paste it under What they wrote back.",
+          "Press Fill in the brackets.",
+          "Read the whole message and change anything that does not sound like you.",
+          "Press Copy message, send it yourself, then press I sent it.",
+        ],
+        tips: [
+          "No reply yet? Leave the box empty and your assistant uses the notes on their card.",
+          "If it does not have enough to go on, it leaves the bracket for you. Links, dates, times and prices are always left for you.",
+          "The reply you paste is not saved. Add anything you want to remember to the notes on their card.",
+          "This uses the account's own AI key.",
+        ],
       },
       {
         heading: "Scripts must be approved",
@@ -1126,6 +1143,7 @@ export const FOUNDATIONS: Lesson[] = [
       { id: "s1-2", q: "A script is missing from Choose a DM to send. Why?", right: "It has not been approved in Scripts & Templates", wrong: ["It is too long", "The person has no email", "The pipeline is full"], why: "Only approved scripts show in that menu." },
       { id: "s1-3", q: "You move a card to a Booked stage. What happens?", right: "The person is added to the Pipeline as a deal", wrong: ["An email goes out", "The card is deleted", "They get an invoice"], why: "A Booked stage adds the person to your Pipeline as a deal." },
       { id: "s1-5", q: "How do you get a series of nurture messages offered in order?", right: "Name the scripts Nurture 1, Nurture 2 and so on", wrong: ["Tick Series on each script", "Move the card to Booked", "Ask the assistant to send them"], why: "Scripts named Nurture 1, 2 and so on are offered in order for cards in Nurture, and the Suite sets each next date." },
+      { id: "s1-7", q: "Someone wrote back. What does Fill in the brackets change in your message?", right: "Only the words in [brackets]", wrong: ["The whole message", "The person's card", "Nothing until you press I sent it"], why: "Your assistant fills in the brackets from the reply you paste. Every other word stays as you wrote it, and you read it before you send it." },
       { id: "s1-6", q: "You want someone on a different pipeline without losing their notes and DM history. What do you do?", right: "Press Move to another pipeline on their card and choose the pipeline and stage", wrong: ["Remove them and add them again", "Drag them to the last stage", "Ask the assistant to send them"], why: "Moving keeps their notes, DMs sent, link and score, resets the follow-up and swaps the pipeline tags." },
       { id: "s1-4", q: "You upload a list. Do those people get marketing emails?", right: "No, an upload does not add them to marketing contacts", wrong: ["Yes, right away", "Yes, after one day", "Only if they have a tag"], why: "An upload does not add anyone to marketing contacts." },
     ],

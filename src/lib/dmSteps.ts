@@ -4,7 +4,7 @@
 //   7 After, they came (Attended) · 8 After, they missed it (No-show) · Nurture 1 to 5 (Nurture).
 // The number sits in the title ("Command Seat DM · LinkedIn 2 · Invite"), which is what the DM window reads.
 
-export const DM_PREFIX = /^(MasterClass|Command Seat|Incubator) DM · /;
+export const DM_PREFIX = /^(MasterClass|Command Seat|Incubator|Partner) DM · /;
 export const dmLabel = (title: string): string => title.replace(DM_PREFIX, "");
 
 /** Order within a platform: steps 1 to 8, then Nurture 1 to 5, then anything else (day-before nudges, voice notes). */
@@ -23,6 +23,42 @@ export const PLATFORM_ORDER = ["LI", "FB", "IG", "WA"];
 export function scriptPlatform(platforms: string[] | null | undefined): string | null {
   const real = (platforms ?? []).filter((p) => PLATFORM_ORDER.includes(p));
   return real.length === 1 ? real[0] : null;
+}
+
+// Coaching-partner messages ("Partner DM · LinkedIn 2 · ...") are for partner pipelines only, and those pipelines show
+// nothing else, so a partner never gets a MasterClass invite by mistake. A partner pipeline is one with an active-partner stage.
+export const PARTNER_DM = /^Partner DM · /;
+export const isPartnerBoard = (stages: { key?: string | null }[]): boolean => stages.some((s) => s.key === "affiliate_active");
+export function scriptsForBoard<T extends { title: string }>(scripts: T[], stages: { key?: string | null }[]): T[] {
+  const partner = scripts.filter((s) => PARTNER_DM.test(s.title));
+  if (!partner.length) return scripts;
+  return isPartnerBoard(stages) ? partner : scripts.filter((s) => !PARTNER_DM.test(s.title));
+}
+
+/** A LinkedIn connection request note: it waits for them to accept, and it has a 200 character limit. */
+export const isConnectionNote = (title: string): boolean => /connection (opener|note)/i.test(title);
+
+/** The partner message a card is usually sent next: 1 note, 2 first message, 3 invitation, 4 last note, 5 answers a reply. */
+export function partnerStep(stageKey: string | null | undefined, lastTitle?: string | null): number | null {
+  const last = PARTNER_DM.test(lastTitle ?? "") ? stepOrder(lastTitle as string) : 0;
+  switch (stageKey) {
+    case "to_reach": return 1;
+    case "connected": return 2;
+    case "sent": return last >= 4 ? null : last === 3 ? 4 : 3;
+    case "conversation": return last >= 5 ? null : 5;
+    default: return null;
+  }
+}
+
+/** Where a partner card usually goes after this message. */
+export function partnerNextStage(title: string): string | null {
+  const step = PARTNER_DM.test(title) ? stepOrder(title) : 0;
+  if (step === 1) return "connect_sent";
+  if (step === 2) return "sent";
+  if (step === 5 || step === 6 || step === 7) return "conversation";
+  if (step === 8) return "nurture";
+  if (step === 9) return "not_now";
+  return null;
 }
 
 /** Which step a card in this stage is usually sent next (the picker offers it first). */
