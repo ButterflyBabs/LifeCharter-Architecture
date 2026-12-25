@@ -11,14 +11,16 @@ import { PROGRAM_LABEL, batchEmail, type ProgramKey, type ProgramResult } from "
 // Each person is scored by the same first pass the Audience Qualifier uses, saved to a list for the day, and (unless
 // Skip) put on the program's outreach pipeline with no follow-up task. Settings live in
 // client_master_plans.metadata: prospectBatchToken, and prospectBatch { notify, reportedDay,
-// programs: { masterclass: { icpId, boardId }, partner: { icpId, boardId } } }.
+// programs: { masterclass: { icpId, boardId }, partner: { icpId, boardId, linkedinBoardId? } } }.
+// With a linkedinBoardId, people with no email address go on that pipeline and the rest on boardId.
 
 type Db = ReturnType<typeof createServerClient>;
 export const DAILY_PER_PROGRAM = 50;
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "https://lccommandsuite.com";
 const FROM = process.env.TASK_REMINDER_FROM || "LifeCharter Command Suite <reminders@lccommandsuite.com>";
 
-type Config = { notify?: string[]; reportedDay?: string; programs?: Partial<Record<ProgramKey, { icpId: string; boardId: string }>> };
+type ProgramConfig = { icpId: string; boardId: string; linkedinBoardId?: string };
+type Config = { notify?: string[]; reportedDay?: string; programs?: Partial<Record<ProgramKey, ProgramConfig>> };
 export type BatchAccount = { planId: string; userId: string | null; tz: string; day: string; config: Config; metadata: Record<string, unknown> };
 
 export async function batchAccount(db: Db, token: string): Promise<BatchAccount | null> {
@@ -30,6 +32,11 @@ export async function batchAccount(db: Db, token: string): Promise<BatchAccount 
   const tz = (prof?.timezone as string | null) || "America/Denver";
   return { planId: plan.id as string, userId: (plan.user_id as string | null) ?? null, tz, day: dateIn(tz, 0), config: (metadata.prospectBatch as Config) ?? {}, metadata };
 }
+
+/** The pipeline a new person goes on: the LinkedIn one when there is no email address and the program has one. */
+export const boardIdFor = (cfg: Pick<ProgramConfig, "boardId" | "linkedinBoardId">, email: string | null | undefined): string =>
+  !(email ?? "").trim() && cfg.linkedinBoardId ? cfg.linkedinBoardId : cfg.boardId;
+const programBoardIds = (cfg: ProgramConfig) => (cfg.linkedinBoardId ? [cfg.boardId, cfg.linkedinBoardId] : [cfg.boardId]);
 
 const listName = (day: string, program: ProgramKey) => `Daily batch ${day} · ${PROGRAM_LABEL[program]}`;
 
@@ -73,9 +80,12 @@ export async function runChunk(db: Db, a: BatchAccount, program: ProgramKey, inp
   const icp = await loadIcp(db, a.planId, cfg.icpId);
   if (!icp) return { error: "The Ideal Client Profile for this program was not found." };
   const boards = await ensureBoards(db, a.planId, "outreach");
-  const board = boards.find((b) => b.id === cfg.boardId);
-  if (!board) return { error: "The pipeline for this program was not found." };
-  const stages = await boardStages(db, a.planId, board.id);
+  const places = new Map<string, { board: (typeof boards)[number]; stages: Awaited<ReturnType<typeof boardStages>> }>();
+  for (const id of programBoardIds(cfg)) {
+    const board = boards.find((b) => b.id === id);
+    if (!board) return { error: "The pipeline for this program was not found." };
+    places.set(id, { board, stages: await boardStages(db, a.planId, id) });
+  }
 
   const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   const rows: (AudienceRow & { at: number })[] = input.slice(0, 10).map((x, at) => {
@@ -150,12 +160,13 @@ export async function runChunk(db: Db, a: BatchAccount, program: ProgramKey, inp
   for (const q of saved as { id: string; name: string; profile_url: string | null; email: string | null; fit: string; level: string; priority: string; result: { reason?: string } | null }[]) {
     if (q.priority === "SKIP") continue;
     const key2 = stageKeyFor(q.priority, icp.purpose);
-    const stage = stages.find((s) => s.key === key2);
-    if (!stage) { result.failed++; continue; }
+    const place = places.get(boardIdFor(cfg, q.email));
+    const stage = place?.stages.find((s) => s.key === key2);
+    if (!place || !stage) { result.failed++; continue; }
     const why = (q.result?.reason ?? "").slice(0, 300);
     const notes = `[${a.day}] Qualifier: ${q.priority} priority · Fit ${q.fit}${q.level ? ` · ${q.level}` : ""}${why ? `\n${why}` : ""}`;
     // No follow-up task: a hundred a day would bury the task list.
-    const r = await createCard(db, a.planId, board, stage, a.tz, { name: q.name, profileUrl: q.profile_url, email: q.email, platform: "LI", notes, noFollowUp: true });
+    const r = await createCard(db, a.planId, place.board, stage, a.tz, { name: q.name, profileUrl: q.profile_url, email: q.email, platform: "LI", notes, noFollowUp: true });
     if ("error" in r || !r.card) { result.failed++; continue; }
     await db.from("dm_cards").update({ qual_priority: q.priority, qual_fit: q.fit, qual_level: q.level, qual_id: q.id }).eq("id", r.card.id).eq("master_plan_id", a.planId);
     await db.from("icp_qualifications").update({ card_id: r.card.id }).eq("id", q.id).eq("master_plan_id", a.planId);
@@ -168,10 +179,10 @@ async function programResult(db: Db, a: BatchAccount, program: ProgramKey, passe
   const cfg = a.config.programs?.[program];
   if (!cfg) return null;
   const name = listName(a.day, program);
-  const [{ data: board }, { data: lists }, stages] = await Promise.all([
-    db.from("pipeline_boards").select("name").eq("id", cfg.boardId).eq("master_plan_id", a.planId).maybeSingle(),
+  const [{ data: boards }, { data: lists }, stages] = await Promise.all([
+    db.from("pipeline_boards").select("id, name").in("id", programBoardIds(cfg)).eq("master_plan_id", a.planId),
     db.from("icp_audiences").select("id").eq("master_plan_id", a.planId).eq("icp_id", cfg.icpId).eq("name", name),
-    boardStages(db, a.planId, cfg.boardId),
+    Promise.all(programBoardIds(cfg).map((id) => boardStages(db, a.planId, id))).then((x) => x.flat()),
   ]);
   const ids = (lists ?? []).map((l) => l.id as string);
   const { data: quals } = ids.length ? await db.from("icp_qualifications").select("name, profile_url, priority, card_id").eq("master_plan_id", a.planId).in("audience_id", ids).order("name") : { data: [] };
@@ -187,7 +198,7 @@ async function programResult(db: Db, a: BatchAccount, program: ProgramKey, passe
   const added = q.filter((x) => x.card_id && stageOfCard.has(x.card_id));
   return {
     key: program,
-    board: (board?.name as string) || "the pipeline",
+    board: programBoardIds(cfg).map((id) => (boards ?? []).find((b) => b.id === id)?.name as string | undefined).filter(Boolean).join(" and ") || "the pipeline",
     listName: name,
     scored: q.length,
     high: count("HIGH"),

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { batchEmail, type ProgramResult } from "../src/lib/prospectBatchEmail";
 import { answersFor } from "../src/lib/qualifierRun";
+import { boardIdFor } from "../src/lib/prospectBatch";
 
 const base: ProgramResult = { key: "masterclass", board: "MasterClass Pipeline", listName: "Daily batch 2026-12-03 · MasterClass", scored: 3, high: 1, medium: 0, low: 1, skip: 1, reachOut: [{ name: "Eloise <Test>", url: "https://www.linkedin.com/in/eloise", priority: "HIGH" }], nurture: 1, notAdded: [], passedOver: 2, rowsLeft: 900 };
 
@@ -28,4 +29,12 @@ test("a row the AI did not answer is never given a default score", () => {
   assert.deepEqual(answersFor(3, null), [null, null, null]);
   const out = { rows: [{ i: 2, fit: "YES", priority: "HIGH" }, { i: 3 }] };
   assert.deepEqual(answersFor(3, out), [null, out.rows[0], null]);
+});
+
+test("people with no email go on the LinkedIn pipeline when the program has one", () => {
+  const split = { boardId: "email-board", linkedinBoardId: "linkedin-board" };
+  assert.equal(boardIdFor(split, "eloise@example.com"), "email-board");
+  assert.equal(boardIdFor(split, " "), "linkedin-board");
+  assert.equal(boardIdFor(split, null), "linkedin-board");
+  assert.equal(boardIdFor({ boardId: "one-board" }, null), "one-board");
 });
