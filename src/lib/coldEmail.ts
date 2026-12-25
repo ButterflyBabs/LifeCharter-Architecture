@@ -20,6 +20,16 @@ export interface ColdStep {
   by?: string;
   // Words that stop being true after a day (YYYY-MM-DD, in the series' time zone), such as ", starting January 6". They are taken out after it.
   expires?: { text: string; after: string };
+  // In a later round, the wording of this email for people no earlier email reached. Only cards tagged FIRST_TIME_TAG get it.
+  firstTime?: { subject: string; body: string };
+}
+
+export const FIRST_TIME_TAG = "first-time";
+
+// Who takes part in a later round: people the round before reached, and people tagged as first-timers when there is wording for them.
+export function roundAudience(round: number, reachedBefore: boolean, tags: string[] | null | undefined, steps: ColdStep[]): "series" | "first-time" | null {
+  if (round <= 1 || reachedBefore) return "series";
+  return steps[0]?.firstTime && (tags ?? []).includes(FIRST_TIME_TAG) ? "first-time" : null;
 }
 
 // A series with a start time sends nothing before it.

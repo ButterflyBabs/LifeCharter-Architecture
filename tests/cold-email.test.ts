@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { movesForward } from "../src/lib/dmPipeline";
-import { DEFAULT_STEPS, type ColdStep, beforeStart, businessDomain, classifyMessage, dropExpired, matchOtherAddress, replySubject, dueStep, firstNameOf, inSendWindow, pickVariantKey, rampCap, render, stepText, varsFor, variantKeys } from "../src/lib/coldEmail";
+import { DEFAULT_STEPS, type ColdStep, beforeStart, businessDomain, classifyMessage, dropExpired, matchOtherAddress, replySubject, dueStep, firstNameOf, inSendWindow, pickVariantKey, rampCap, render, roundAudience, stepText, varsFor, variantKeys } from "../src/lib/coldEmail";
 
 test("the ramp starts small and never goes over the mailbox cap", () => {
   assert.equal(rampCap(0, 30), 5);
@@ -149,4 +149,15 @@ test("nothing goes out before the start time", () => {
   assert.equal(beforeStart(start, new Date("2026-12-28T15:59:00Z")), true);
   assert.equal(beforeStart(start, new Date("2026-12-28T16:00:00Z")), false);
   assert.equal(beforeStart(null, new Date("2026-12-28T15:59:00Z")), false);
+});
+
+test("a later round reaches earlier readers and tagged first-timers, nobody else", () => {
+  const plain: ColdStep[] = [{ day: 0, subject: "s", body: "b" }];
+  const withFirst: ColdStep[] = [{ ...plain[0], firstTime: { subject: "hello", body: "we have not met" } }];
+  assert.equal(roundAudience(1, false, [], plain), "series");
+  assert.equal(roundAudience(2, true, ["first-time"], withFirst), "series");
+  assert.equal(roundAudience(2, false, ["first-time"], withFirst), "first-time");
+  assert.equal(roundAudience(2, false, [], withFirst), null);
+  assert.equal(roundAudience(2, false, null, withFirst), null);
+  assert.equal(roundAudience(2, false, ["first-time"], plain), null);
 });

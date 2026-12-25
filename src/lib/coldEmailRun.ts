@@ -5,7 +5,7 @@ import { boardStages, moveCard, markDoNotContact, movesForward, type DmStage } f
 import { notifyReplies, recordReply, replyNotifyList, type NewReply } from "@/lib/coldEmailReplies";
 import { isHousePlan } from "@/lib/housePlan";
 import { isZoomConfigured, masterclassMeetingId, meetingSchedule } from "@/lib/zoom";
-import { DEFAULT_FOOTER, DEFAULT_STEPS, businessDomain, classifyMessage, coldNotReady, beforeStart, daysBetween, dropExpired, dueStep, footer, inSendWindow, listUnsubscribeHeaders, localParts, matchOtherAddress, pickVariantKey, rampCap, render, replySubject, senderStart, stepText, varsFor, variantKeys, type ColdStep } from "@/lib/coldEmail";
+import { DEFAULT_FOOTER, DEFAULT_STEPS, businessDomain, classifyMessage, coldNotReady, beforeStart, daysBetween, dropExpired, dueStep, footer, inSendWindow, listUnsubscribeHeaders, localParts, matchOtherAddress, pickVariantKey, rampCap, render, replySubject, roundAudience, senderStart, stepText, varsFor, variantKeys, type ColdStep } from "@/lib/coldEmail";
 
 type Db = ReturnType<typeof createServerClient>;
 const SITE = "https://lccommandsuite.com";
@@ -179,17 +179,18 @@ async function sendDue(db: Db, s: Settings, senders: Sender[], ownerId: string, 
     const { data: cs } = await db.from("seq_contacts").select("email, tags, unsubscribed_at").eq("master_plan_id", s.master_plan_id).in("email", part.map((c) => (c.email as string).toLowerCase()));
     for (const c of (cs ?? []) as { email: string; tags: string[] | null; unsubscribed_at: string | null }[]) if (c.unsubscribed_at || (c.tags ?? []).includes("do-not-contact")) stopped.add(c.email.toLowerCase());
   }
-  const due: { card: CardRow; step: number }[] = [];
+  const due: { card: CardRow; step: number; firstTime: boolean }[] = [];
   for (const c of cards) {
     if (!c.email || stopped.has(c.email.toLowerCase())) continue;
-    // A later round is written to people who had the one before; anyone new to the board waits for a series of their own.
-    if (round > 1 && !hadEarlierRound.has(c.id)) continue;
+    // A later round is written to people who had the one before, plus those tagged for its first-time wording; anyone else new waits.
+    const audience = roundAudience(round, hadEarlierRound.has(c.id), c.card_tags, steps);
+    if (!audience) continue;
     const step = dueStep(sendsBy.get(c.id) ?? [], steps, now, s.tz);
-    if (step !== null) due.push({ card: c, step });
+    if (step !== null) due.push({ card: c, step, firstTime: audience === "first-time" });
   }
-  // Finish people already started before beginning new ones; within a step, cards tagged send-first (the best fit for the event) go ahead of the rest.
+  // Finish people already started before beginning new ones; within a step, first-timers, then cards tagged send-first (the best fit for the event) go ahead of the rest.
   const first = (c: CardRow) => ((c.card_tags ?? []).includes("send-first") ? 1 : 0);
-  due.sort((a, b) => b.step - a.step || first(b.card) - first(a.card));
+  due.sort((a, b) => b.step - a.step || Number(b.firstTime) - Number(a.firstTime) || first(b.card) - first(a.card));
   if (!due.length) return out;
 
   const { ymd, hour } = localParts(now, s.tz);
@@ -205,7 +206,7 @@ async function sendDue(db: Db, s: Settings, senders: Sender[], ownerId: string, 
   const session = house ? await nextSessionLabel() : "";
   const stageByKey = new Map(stages.map((x) => [x.key, x]));
   const tokens = new Map<string, string | null>();
-  for (const { card, step } of due) {
+  for (const { card, step, firstTime } of due) {
     const prior = (sendsBy.get(card.id) ?? []).find((x) => x.sender_id)?.sender_id ?? lastSender.get(card.id) ?? null;
     const usable = (sd: Sender) => (left.get(sd.id) ?? 0) > 0 && (perRun.get(sd.id) ?? 0) < MAX_PER_SENDER_PER_RUN;
     const sender = senders.find((x) => x.id === prior && usable(x)) ?? senders.filter(usable).sort((a, b) => (left.get(b.id) ?? 0) - (left.get(a.id) ?? 0))[0];
@@ -225,11 +226,12 @@ async function sendDue(db: Db, s: Settings, senders: Sender[], ownerId: string, 
       await db.from("dm_cards").update({ link_code: linkCode }).eq("id", card.id);
     }
     // The letter this person was given at Email 1 stays with them; someone started before the variants existed gets one now.
-    const letter = keys.length ? ((sendsBy.get(card.id) ?? []).find((x) => x.variant)?.variant ?? pickVariantKey(card.id, keys)) : null;
+    // First-timers get their own wording, so they carry no letter and stay out of the comparison.
+    const letter = firstTime ? null : keys.length ? ((sendsBy.get(card.id) ?? []).find((x) => x.variant)?.variant ?? pickVariantKey(card.id, keys)) : null;
     const claim = await db.from("cold_email_sends").insert({ master_plan_id: s.master_plan_id, card_id: card.id, step, round, sender_id: sender.id, to_email: card.email, status: "sending", ...(letter ? { variant: letter } : {}) });
     if (claim.error) continue; // someone else (or an earlier run) has this step
     const vars = varsFor({ name: card.name, notes: card.notes, link_code: linkCode }, session, links);
-    const text = stepText(steps[step], letter, keys);
+    const text = (firstTime && steps[step].firstTime) || stepText(steps[step], letter, keys);
     const subject = render(text.subject, vars);
     const body = render(dropExpired(text.body, steps[step], ymd), vars) + footer(s.footer || (house ? DEFAULT_FOOTER : ""), `${SITE}/unsubscribe?c=${linkCode}`);
     try {

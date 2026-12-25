@@ -89,7 +89,7 @@ export async function POST(request: Request) {
       const was = storedSteps[i];
       const keep = was?.variants?.length && was.subject === subject && was.body === body ? { variants: was.variants } : {};
       const until = was?.body === body && was?.expires ? { expires: was.expires } : {};
-      return { day: Math.max(0, Math.min(60, Math.round(Number(x.day) || 0))) * (i === 0 ? 0 : 1), subject, body, ...keep, ...until, ...(typeof x.by === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.by) ? { by: x.by } : {}) };
+      return { day: Math.max(0, Math.min(60, Math.round(Number(x.day) || 0))) * (i === 0 ? 0 : 1), subject, body, ...keep, ...until, ...(was?.firstTime ? { firstTime: was.firstTime } : {}), ...(typeof x.by === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.by) ? { by: x.by } : {}) };
     }) : null;
     if (steps && steps.some((x) => !x.subject.trim() || !x.body.trim())) return NextResponse.json({ error: "Every email needs a subject and a message." }, { status: 400 });
     const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
