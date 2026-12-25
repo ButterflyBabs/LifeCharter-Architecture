@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { LEGAL_PAGES } from "@/lib/legalDates";
+import { TIERS, TIER_NAME, parsePricingSettings, pricesFor } from "@/lib/pricing";
+import { todayMountain } from "@/lib/pricingServer";
 import { createServerClient } from "@/lib/supabase/server";
 
 // The tier table reads the live plan settings, so it never goes stale when pricing changes (Babs,
 // 2026-09-28). The figures below are only a fallback if the plans can't be read.
 export const dynamic = "force-dynamic";
-const FALLBACK_TIERS = [
-  { name: "Starter", onboarding_fee: 249700, price_monthly: 34700, price_yearly: 500000 },
-  { name: "Growth", onboarding_fee: 299700, price_monthly: 49700, price_yearly: 700000 },
-  { name: "VIP", onboarding_fee: 499700, price_monthly: 99700, price_yearly: 1350000 },
-];
+const fallbackTiers = () =>
+  TIERS.map((t) => {
+    const p = pricesFor(t, todayMountain(), parsePricingSettings({}));
+    return { name: TIER_NAME[t], onboarding_fee: p.implementationCents, price_monthly: p.monthlyCents, price_yearly: p.annualCents };
+  });
 const usd = (cents: number) => `$${Math.round(cents / 100).toLocaleString("en-US")}`;
 async function tiers() {
   try {
@@ -20,10 +22,10 @@ async function tiers() {
       .order("price_monthly", { ascending: true });
     const rows = (data ?? []) as { name: string; onboarding_fee: number | null; price_monthly: number | null; price_yearly: number | null }[];
     return rows.length
-      ? rows.map((r, i) => ({ name: r.name, onboarding_fee: r.onboarding_fee ?? 0, price_monthly: r.price_monthly ?? 0, price_yearly: r.price_yearly ?? FALLBACK_TIERS[i]?.price_yearly ?? 0 }))
-      : FALLBACK_TIERS;
+      ? rows.map((r, i) => ({ name: r.name, onboarding_fee: r.onboarding_fee ?? 0, price_monthly: r.price_monthly ?? 0, price_yearly: r.price_yearly ?? fallbackTiers()[i]?.price_yearly ?? 0 }))
+      : fallbackTiers();
   } catch {
-    return FALLBACK_TIERS;
+    return fallbackTiers();
   }
 }
 

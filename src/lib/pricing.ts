@@ -98,3 +98,15 @@ export const FOUNDER_PAYMENT_LINK_URLS = [
   "https://buy.stripe.com/eVq4gA83RboT8tE5my4ow01",
   "https://buy.stripe.com/6oUcN6ck7boTaBMaGS4ow00",
 ];
+
+const usdShort = (cents: number) => "$" + (cents / 100).toLocaleString("en-US");
+
+/** An offer's "what's included" lines with the plan's 2027 amounts in place of the founder amounts. */
+export function offerLinesFor2027(tier: Tier, lines: unknown): string[] {
+  if (!Array.isArray(lines)) return [];
+  return lines.map((l) =>
+    String(l)
+      .replace(/^(One-time implementation fee: )\$[\d,.]+/i, (_m, a) => a + usdShort(FROM_2027[tier].implementationCents))
+      .replace(/^(Monthly subscription: )\$[\d,.]+/i, (_m, a) => a + usdShort(FROM_2027[tier].monthlyCents)),
+  );
+}

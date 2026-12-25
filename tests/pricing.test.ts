@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FOUNDER, FROM_2027, isFounderMonthly, isSwitched, parsePricingSettings, pricesFor, pricesForChange, tierOfFounderMonthly } from "../src/lib/pricing";
+import { FOUNDER, FROM_2027, isFounderMonthly, isSwitched, parsePricingSettings, pricesFor, offerLinesFor2027, pricesForChange, tierOfFounderMonthly } from "../src/lib/pricing";
+
+import { year1TemplateKey } from "../src/lib/year1Agreement";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 
 const s = parsePricingSettings({});
 
@@ -36,4 +40,21 @@ test("a bad switch day or unreadable ids fall back safely", () => {
   const bad = parsePricingSettings({ pricing_switch_day: "soon", pricing_2027_prices: "{oops" });
   assert.equal(bad.switchDay, "2027-01-01");
   assert.deepEqual(bad.ids, {});
+});
+
+test("offer lines and the agreement follow the 2027 list from the switch day", () => {
+  assert.deepEqual(offerLinesFor2027("starter", ["One-time implementation fee: $2,497", "Monthly subscription: $347 (billing begins about 30 days after implementation)", "Guided onboarding"]), [
+    "One-time implementation fee: $2,997",
+    "Monthly subscription: $597 (billing begins about 30 days after implementation)",
+    "Guided onboarding",
+  ]);
+  assert.deepEqual(offerLinesFor2027("vip", null), []);
+  assert.equal(year1TemplateKey("2026-12-31", s), "lccs-year1");
+  assert.equal(year1TemplateKey("2027-01-01", s), "lccs-year1-2027");
+});
+
+test("the ended December 17 enrollment deadline is on no page or email", () => {
+  const files = (readdirSync("src", { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.endsWith("websiteBuild.ts"));
+  const bad = files.filter((f) => /(by|through|ends?|until)\s+Dec(ember|\.)?\s+17|Early Adopter Pricing/i.test(readFileSync(join("src", f), "utf8")));
+  assert.deepEqual(bad, []);
 });

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
-import { FOUNDER_PAYMENT_LINK_URLS, FROM_2027, TIERS, TIER_NAME, isSwitched } from "@/lib/pricing";
+import { FOUNDER_PAYMENT_LINK_URLS, FROM_2027, TIERS, TIER_NAME, isSwitched, offerLinesFor2027 } from "@/lib/pricing";
 import { stripe } from "@/lib/stripe";
 import { loadPricingSettings, todayMountain } from "@/lib/pricingServer";
 
@@ -46,13 +46,28 @@ export async function GET(request: Request) {
       console.error("[apply-pricing] could not turn off founder payment links:", e instanceof Error ? e.message : e);
     }
   }
-  // Links & Forms offers for the three tiers: new monthly price, and no dead link.
+  // Links & Forms offers for the three tiers: new monthly price, the new amounts in "what's included", and no dead link.
   for (const t of TIERS) {
-    await db
+    const { data: offers } = await db
       .from("sales_offers")
-      .update({ price: (FROM_2027[t].monthlyCents / 100).toFixed(2), link: "" })
+      .select("id, deliverables")
       .eq("name", `LifeCharter Command Suite - ${TIER_NAME[t]}`)
       .in("link", FOUNDER_PAYMENT_LINK_URLS);
+    for (const o of offers ?? []) {
+      const { error } = await db
+        .from("sales_offers")
+        .update({ price: (FROM_2027[t].monthlyCents / 100).toFixed(2), link: "", deliverables: offerLinesFor2027(t, o.deliverables) })
+        .eq("id", o.id as string);
+      if (error) console.error(`[apply-pricing] offer for ${t}:`, error.message);
+    }
+  }
+  // The agreement templates: names that say which one is current (new clients get the 2027 one, see year1Agreement).
+  for (const [key, name] of [
+    ["lccs-year1-2027", "LCCS Year-1 Operating Agreement"],
+    ["lccs-year1", "FOUNDER PRICES, bought before January 1, 2027: LCCS Year-1 Operating Agreement"],
+  ]) {
+    const { error } = await db.from("sign_templates").update({ name }).eq("key", key);
+    if (error) console.error(`[apply-pricing] template ${key}:`, error.message);
   }
   await db.from("app_settings").upsert({ key: "pricing_2027_applied", value: "true" }, { onConflict: "key" });
   console.log(`[apply-pricing] plans switched to the 2027 price list at ${now}`);

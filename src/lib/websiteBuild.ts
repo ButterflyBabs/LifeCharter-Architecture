@@ -1,11 +1,14 @@
 // Website Alignment Build (decided by Babs 2026-09-27). Every client gets the free Website Alignment
-// Review; the Build (up to 5 pages, Claude builds, Babs reviews before launch) is $1,997 for founding
-// clients (MasterClass season, Sept 24 to Dec 17, 2026), about $3,997 after; 5 builds a month.
+// Review; the Build is up to 5 pages, Claude builds, Babs reviews before launch, 5 builds a month. The December 17
+// enrollment deadline ended and was removed everywhere (Babs, 2026-12-25). Change the price here and every page follows.
 export const WEBSITE_BUILD = {
   flow: "website_build",
   productName: "Website Alignment Build",
   description: "A mission-aligned website of up to 5 pages, built from your Website Alignment Review. Live within 30 days.",
-  foundingFullCents: 199700,
-  foundingInstallmentCents: 99850, // 2 monthly payments
-  seasonEnds: "2026-12-17",
+  fullCents: 199700,
+  installmentCents: 99850, // 2 monthly payments
 };
+
+const usd = (cents: number) => "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 });
+export const WEBSITE_BUILD_PRICE = usd(WEBSITE_BUILD.fullCents);
+export const WEBSITE_BUILD_INSTALLMENT = usd(WEBSITE_BUILD.installmentCents);

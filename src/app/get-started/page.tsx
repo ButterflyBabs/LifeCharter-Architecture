@@ -132,8 +132,8 @@ export default async function GetStartedPage({
           </p>
           <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-[#b8a898]">
             Want it done for you? The <span className="text-[#F8F5F0]">Website Alignment Build</span> rewrites and rebuilds up to
-            five pages to match, live within 30 days: $1,997 founding price for clients who enroll by December 17
-            (or 2 &times; $998.50). Only five Builds a month.
+            five pages to match, live within 30 days. We take only five Builds a month. Ask about it when you join, or in
+            your Executive Consultation.
           </p>
         </div>
 

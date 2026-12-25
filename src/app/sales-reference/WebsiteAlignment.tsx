@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { WEBSITE_BUILD_INSTALLMENT, WEBSITE_BUILD_PRICE } from "@/lib/websiteBuild";
 import { useProspect } from "./ProspectContext";
 
 // Website Alignment on the sales page (Babs, 2026-09-27): every client gets the free Review;
-// the Build is sold here, $1,997 for founding clients (pay in full or 2 payments).
+// the Build is sold here (pay in full or 2 payments).
 export function WebsiteAlignment() {
   const { prefill, version } = useProspect();
   const [email, setEmail] = useState("");
@@ -51,8 +52,8 @@ export function WebsiteAlignment() {
       <p className="mt-2 max-w-3xl text-sm text-[#b8a898]">
         <strong className="text-[#F3EEE4]">Every client gets a free Website Alignment Review</strong>: their site measured against the
         positioning, brand voice and offer they write in Command Suite, with the five changes that matter most, within 14 days. Starter includes 1 website, Growth 2 and VIP 5.
-        If their site needs rebuilding, founding clients (enrolling by Dec 17) get the <strong className="text-[#F3EEE4]">Website Build</strong>:
-        up to 5 pages, live within 30 days, <strong className="text-[#F3EEE4]">$1,997</strong> (about $3,997 after the season). Only 5 Builds a month.
+        If their site needs rebuilding, offer the <strong className="text-[#F3EEE4]">Website Build</strong>:
+        up to 5 pages, live within 30 days, <strong className="text-[#F3EEE4]">{WEBSITE_BUILD_PRICE}</strong>. Only 5 Builds a month.
       </p>
       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <input type="text" placeholder="Client name (optional)" value={fullName} onChange={(e) => setFullName(e.target.value)} className={input} />
@@ -60,10 +61,10 @@ export function WebsiteAlignment() {
       </div>
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <button type="button" onClick={() => send("full")} disabled={!!busy} className="rounded-lg bg-gradient-to-r from-[#D4AF63] to-[#c9a227] px-4 py-2.5 text-sm font-semibold text-[#1a2b4a] disabled:opacity-60">
-          {busy === "full" ? "Creating checkout…" : "Send Build checkout: $1,997"}
+          {busy === "full" ? "Creating checkout…" : `Send Build checkout: ${WEBSITE_BUILD_PRICE}`}
         </button>
         <button type="button" onClick={() => send("two_pay")} disabled={!!busy} className="rounded-lg border border-[#c9a227]/60 px-4 py-2.5 text-sm font-semibold text-[#E3C27C] disabled:opacity-60">
-          {busy === "two_pay" ? "Creating checkout…" : "Send Build checkout: 2 × $998.50"}
+          {busy === "two_pay" ? "Creating checkout…" : `Send Build checkout: 2 × ${WEBSITE_BUILD_INSTALLMENT}`}
         </button>
       </div>
       {error && <p className="mt-2 text-xs text-red-300">{error}</p>}

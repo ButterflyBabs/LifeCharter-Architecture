@@ -1,6 +1,8 @@
 import { createServerClient } from "@/lib/supabase/server";
 import { logEvent, upsertContact } from "@/lib/crm";
 import { fillPlaceholders, newToken } from "@/lib/esign";
+import { isSwitched, type PricingSettings } from "@/lib/pricing";
+import { loadPricingSettings, todayMountain } from "@/lib/pricingServer";
 import { loadDoc, sendDocument } from "@/lib/esignServer";
 
 // Sends the Year-1 Operating Agreement for e-signature through LC Plume, the Suite's own e-signature (attorney
@@ -9,7 +11,11 @@ import { loadDoc, sendDocument } from "@/lib/esignServer";
 // from the house template "LCCS Year-1 Operating Agreement" with everything we know filled in; the Client signs first,
 // then AmiLynne countersigns.
 
-const TEMPLATE_KEY = "lccs-year1";
+// Schedule A lists the plan prices, so the template follows the price list: from the switch day (January 1, 2027) new
+// clients get the 2027 version. Same day and setting as the checkout prices.
+const FOUNDER_TEMPLATE_KEY = "lccs-year1";
+const TEMPLATE_KEY_2027 = "lccs-year1-2027";
+export const year1TemplateKey = (today: string, s: PricingSettings) => (isSwitched(today, s) ? TEMPLATE_KEY_2027 : FOUNDER_TEMPLATE_KEY);
 const COMPANY_NAME = "AmiLynne Carroll";
 const COMPANY_EMAIL = process.env.YEAR1_COMPANY_SIGNER_EMAIL || "amilynne@amilynnecarroll.com";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "https://lccommandsuite.com";
@@ -56,7 +62,8 @@ export async function sendYear1Agreement(i: AgreementInput): Promise<AgreementRe
     if (recent?.length) return { ok: false, status: 409, error: "The agreement was already sent to this client in the last 24 hours. Check LC Plume before sending it again." };
   }
 
-  const { data: tpl } = await db.from("sign_templates").select("body").eq("master_plan_id", i.masterPlanId).eq("key", TEMPLATE_KEY).maybeSingle();
+  const templateKey = year1TemplateKey(todayMountain(), await loadPricingSettings(db));
+  const { data: tpl } = await db.from("sign_templates").select("body").eq("master_plan_id", i.masterPlanId).eq("key", templateKey).maybeSingle();
   if (!tpl?.body) return { ok: false, status: 503, error: "The Year-1 Operating Agreement template is missing from LC Plume. Ask Babs." };
   const body = fillPlaceholders(String(tpl.body), {
     "Client name": name,

@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
             mode: "payment",
             customer_email: email || undefined,
             customer_creation: "always",
-            line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: WEBSITE_BUILD.foundingFullCents, product_data } }],
+            line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: WEBSITE_BUILD.fullCents, product_data } }],
             payment_intent_data: { metadata },
             metadata,
             success_url: `${APP_URL}/checkout/thanks`,
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
         : {
             mode: "subscription",
             customer_email: email || undefined,
-            line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: WEBSITE_BUILD.foundingInstallmentCents, recurring: { interval: "month" }, product_data } }],
+            line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: WEBSITE_BUILD.installmentCents, recurring: { interval: "month" }, product_data } }],
             subscription_data: { metadata, description: "Website Alignment Build · 2 monthly payments" },
             metadata,
             success_url: `${APP_URL}/checkout/thanks`,

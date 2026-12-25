@@ -425,7 +425,7 @@ async function handleWebsiteBuildEvent(stripe: Stripe, supabase: ReturnType<type
       email: session.customer_details?.email || session.customer_email || null,
       full_name: meta.fullName || session.customer_details?.name || null,
       payment_plan: meta.plan || "full",
-      amount_total_cents: meta.plan === "two_pay" ? WEBSITE_BUILD.foundingInstallmentCents * 2 : session.amount_total ?? null,
+      amount_total_cents: meta.plan === "two_pay" ? WEBSITE_BUILD.installmentCents * 2 : session.amount_total ?? null,
       session_source: meta.sessionSource || null,
     }, { onConflict: "stripe_checkout_session_id" });
     // 2 payments: end the subscription after the second charge (about 6 weeks from now).

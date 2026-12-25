@@ -1,5 +1,6 @@
 "use client";
 
+import { WEBSITE_BUILD_INSTALLMENT, WEBSITE_BUILD_PRICE } from "@/lib/websiteBuild";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarClock, CheckCircle2, Search, Timer, UserRound } from "lucide-react";
@@ -350,7 +351,7 @@ export default function PreFounderCall() {
 
           <section id="pf-website" className={card}>
             <h2 className="mb-3 text-lg font-semibold text-[#1a2b4a] dark:text-[#F8F5F0]">Website Alignment <span className="text-xs font-normal text-[#7a8a99]">24:00</span></h2>
-            <p className={say}>&ldquo;One more thing that comes with your account: a free Website Alignment Review. We measure your website against the positioning, brand voice and offer you write in the Command Suite, and you get the five changes that matter most, within 14 days. If your site needs rebuilding, the Website Build is up to 5 pages, live within 30 days, $1,997 for founding clients (about $3,997 after the season), and I only take 5 a month.&rdquo;</p>
+            <p className={say}>&ldquo;One more thing that comes with your account: a free Website Alignment Review. We measure your website against the positioning, brand voice and offer you write in the Command Suite, and you get the five changes that matter most, within 14 days. If your site needs rebuilding, the Website Build is up to 5 pages, live within 30 days, {WEBSITE_BUILD_PRICE}, and I only take 5 a month.&rdquo;</p>
             <p className={`${ask} mt-4`}>&ldquo;Where does your website stand today? Does it say what you actually do?&rdquo;</p>
             <div className="mt-2">{area("website", "Their website, in their words", 2, "Outdated, DIY, no site yet...")}</div>
             <div className="mt-3 space-y-2 text-sm text-[#1a2b4a] dark:text-[#F8F5F0]">
@@ -361,8 +362,8 @@ export default function PreFounderCall() {
               <p className="text-sm font-semibold text-[#1a2b4a] dark:text-[#F8F5F0]">Send the Website Build checkout</p>
               <p className="mt-1 text-xs text-[#5a6472] dark:text-[#b8c2cf]">Only if they say yes. Makes a real Stripe checkout for {cardData.contact.email}; nothing is charged until they pay.</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => sendBuild("full")} disabled={!!site.busy} className="rounded-lg bg-[#2E7C83] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{site.busy === "full" ? "Creating…" : "Pay in full: $1,997"}</button>
-                <button type="button" onClick={() => sendBuild("two_pay")} disabled={!!site.busy} className="rounded-lg border border-[#2E7C83] px-4 py-2 text-sm font-semibold text-[#2E7C83] disabled:opacity-60">{site.busy === "two_pay" ? "Creating…" : "2 payments: $998.50 each"}</button>
+                <button type="button" onClick={() => sendBuild("full")} disabled={!!site.busy} className="rounded-lg bg-[#2E7C83] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{site.busy === "full" ? "Creating…" : `Pay in full: ${WEBSITE_BUILD_PRICE}`}</button>
+                <button type="button" onClick={() => sendBuild("two_pay")} disabled={!!site.busy} className="rounded-lg border border-[#2E7C83] px-4 py-2 text-sm font-semibold text-[#2E7C83] disabled:opacity-60">{site.busy === "two_pay" ? "Creating…" : `2 payments: ${WEBSITE_BUILD_INSTALLMENT} each`}</button>
               </div>
               {site.error && <p className="mt-2 text-xs text-[#8a2f2f]">{site.error}</p>}
               {site.url && (

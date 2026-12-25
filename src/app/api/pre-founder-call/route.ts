@@ -1,3 +1,4 @@
+import { WEBSITE_BUILD_PRICE } from "@/lib/websiteBuild";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { logEvent } from "@/lib/crm";
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
   }
   if (build) {
     flags.push(build === "link-sent" ? "Website Build checkout sent" : "interested in the Website Build");
-    data["Website Build"] = build === "link-sent" ? "Website Build checkout link was made on the call ($1,997 founding rate)." : "Interested in the Website Build ($1,997 founding rate); no link sent yet.";
+    data["Website Build"] = build === "link-sent" ? `Website Build checkout link was made on the call (${WEBSITE_BUILD_PRICE}).` : `Interested in the Website Build (${WEBSITE_BUILD_PRICE}); no link sent yet.`;
   }
   await logEvent(a.planId, contact.id as string, "note", `Pre-Founder 1:1 call · ${interest.label}${flags.length ? ` · ${flags.join(" · ")}` : ""}`, { data, call: "pre-founder" }, db);
 
