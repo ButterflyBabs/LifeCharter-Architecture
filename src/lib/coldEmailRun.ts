@@ -5,7 +5,7 @@ import { boardStages, moveCard, markDoNotContact, movesForward, type DmStage } f
 import { notifyReplies, recordReply, replyNotifyList, type NewReply } from "@/lib/coldEmailReplies";
 import { isHousePlan } from "@/lib/housePlan";
 import { isZoomConfigured, masterclassMeetingId, meetingSchedule } from "@/lib/zoom";
-import { DEFAULT_FOOTER, DEFAULT_STEPS, businessDomain, classifyMessage, coldNotReady, daysBetween, dropExpired, dueStep, footer, inSendWindow, listUnsubscribeHeaders, localParts, matchOtherAddress, pickVariantKey, rampCap, render, replySubject, senderStart, stepText, varsFor, variantKeys, type ColdStep } from "@/lib/coldEmail";
+import { DEFAULT_FOOTER, DEFAULT_STEPS, businessDomain, classifyMessage, coldNotReady, beforeStart, daysBetween, dropExpired, dueStep, footer, inSendWindow, listUnsubscribeHeaders, localParts, matchOtherAddress, pickVariantKey, rampCap, render, replySubject, senderStart, stepText, varsFor, variantKeys, type ColdStep } from "@/lib/coldEmail";
 
 type Db = ReturnType<typeof createServerClient>;
 const SITE = "https://lccommandsuite.com";
@@ -13,7 +13,7 @@ const FROM_NAME = "AmiLynne Carroll"; // shown on mail sent as a domain alias; t
 const SENDABLE = ["to_reach", "sent", "followed_up"];
 const MAX_PER_SENDER_PER_RUN = 2;
 
-type Settings = { master_plan_id: string; board_id: string | null; enabled: boolean; steps: ColdStep[]; tz: string; window_start: number; window_end: number; weekdays_only: boolean; booking_url?: string | null; footer: string | null; started_on: string | null; round?: number | null; hold?: boolean | null };
+type Settings = { master_plan_id: string; board_id: string | null; enabled: boolean; steps: ColdStep[]; tz: string; window_start: number; window_end: number; weekdays_only: boolean; booking_url?: string | null; footer: string | null; started_on: string | null; round?: number | null; hold?: boolean | null; start_at?: string | null };
 type Sender = { id: string; master_plan_id: string; account_key: string; email: string | null; daily_cap: number; paused: boolean; fail_count: number; created_at?: string; send_as?: string | null };
 type CardRow = { id: string; board_id: string; stage_id: string; name: string; email: string | null; notes: string | null; link_code: string | null; card_tags?: string[] | null };
 
@@ -134,6 +134,7 @@ async function sendDue(db: Db, s: Settings, senders: Sender[], ownerId: string, 
   const out = { sent: 0, failed: 0, waiting: 0, skipped: "" };
   if (!s.board_id) return out;
   if (s.hold) return { ...out, skipped: "on hold" };
+  if (beforeStart(s.start_at, now)) return { ...out, skipped: "waiting for the start time" };
   // Babs's rule: nobody is written to while the Suite cannot see who has asked to stop.
   if (house && !repliesReadable) return { ...out, skipped: "replies cannot be read" };
   const round = s.round ?? 1;

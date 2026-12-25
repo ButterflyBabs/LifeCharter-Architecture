@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { movesForward } from "../src/lib/dmPipeline";
-import { DEFAULT_STEPS, type ColdStep, businessDomain, classifyMessage, dropExpired, matchOtherAddress, replySubject, dueStep, firstNameOf, inSendWindow, pickVariantKey, rampCap, render, stepText, varsFor, variantKeys } from "../src/lib/coldEmail";
+import { DEFAULT_STEPS, type ColdStep, beforeStart, businessDomain, classifyMessage, dropExpired, matchOtherAddress, replySubject, dueStep, firstNameOf, inSendWindow, pickVariantKey, rampCap, render, stepText, varsFor, variantKeys } from "../src/lib/coldEmail";
 
 test("the ramp starts small and never goes over the mailbox cap", () => {
   assert.equal(rampCap(0, 30), 5);
@@ -142,4 +142,11 @@ test("words tied to a day come out after it", () => {
   const step: ColdStep = { day: 0, subject: "s", body: "", expires: { text: ", starting January 6", after: "2027-01-06" } };
   assert.equal(dropExpired("noon Mountain, starting January 6.", step, "2027-01-06"), "noon Mountain, starting January 6.");
   assert.equal(dropExpired("noon Mountain, starting January 6.", step, "2027-01-07"), "noon Mountain.");
+});
+
+test("nothing goes out before the start time", () => {
+  const start = "2026-12-28T16:00:00Z"; // Monday 9:00 AM Mountain
+  assert.equal(beforeStart(start, new Date("2026-12-28T15:59:00Z")), true);
+  assert.equal(beforeStart(start, new Date("2026-12-28T16:00:00Z")), false);
+  assert.equal(beforeStart(null, new Date("2026-12-28T15:59:00Z")), false);
 });

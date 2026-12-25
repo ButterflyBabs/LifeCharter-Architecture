@@ -22,6 +22,11 @@ export interface ColdStep {
   expires?: { text: string; after: string };
 }
 
+// A series with a start time sends nothing before it.
+export function beforeStart(startAt: string | null | undefined, now: Date): boolean {
+  return Boolean(startAt) && now.getTime() < new Date(startAt as string).getTime();
+}
+
 export function dropExpired(text: string, step: ColdStep, todayYmd: string): string {
   return step.expires?.text && todayYmd > step.expires.after ? text.split(step.expires.text).join("") : text;
 }

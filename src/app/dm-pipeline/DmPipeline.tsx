@@ -973,7 +973,7 @@ function OutreachOverview({ refreshKey }: { refreshKey: string }) {
 
 
 type SenderRow = { id: string; account_key: string; email: string | null; daily_cap: number; paused: boolean; last_error: string | null; scanned_at: string | null; sentToday: number; todayCap: number };
-type ColdData = { house: boolean; bookingUrl: string; personalLinkUrl: string; boardId: string | null; globalOn: boolean; enabled: boolean; hold?: boolean; steps: { day: number; subject: string; body: string }[]; windowStart: number; windowEnd: number; weekdaysOnly: boolean; footer: string; startedOn: string | null; senders: SenderRow[]; connections: { accountKey: string; email: string | null; canReadMail: boolean }[]; sentTotal: number };
+type ColdData = { house: boolean; bookingUrl: string; personalLinkUrl: string; boardId: string | null; globalOn: boolean; enabled: boolean; hold?: boolean; startAt?: string | null; tz?: string; steps: { day: number; subject: string; body: string }[]; windowStart: number; windowEnd: number; weekdaysOnly: boolean; footer: string; startedOn: string | null; senders: SenderRow[]; connections: { accountKey: string; email: string | null; canReadMail: boolean }[]; sentTotal: number };
 
 type VariantRow = { variant: string; people: number; emails_sent: number; replies: number; stops: number; registered: number; attended: number };
 
@@ -1194,6 +1194,7 @@ function ColdEmailSenderCard({ boardId }: { boardId: string | null }) {
               {d.enabled ? "Turn the sender off" : "Turn the sender on"}
             </Button>
             <span className="text-xs text-[#7a8a99]">{d.sentTotal} sent so far{d.startedOn ? ` · started ${d.startedOn}` : ""}</span>
+            {d.startAt && new Date(d.startAt) > new Date() && <span className="text-xs text-[#7a8a99]">First emails: {new Date(d.startAt).toLocaleString("en-US", { timeZone: d.tz, weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })}</span>}
             {d.hold && <span className="text-xs text-[#A4523C]">On hold: replies are still read, and nothing is sent.</span>}
             {d.enabled && !d.globalOn && <span className="text-xs text-[#A4523C]">The Suite-wide cold email switch is off, so nothing is sent yet.</span>}
           </div>

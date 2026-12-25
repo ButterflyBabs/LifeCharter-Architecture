@@ -50,6 +50,7 @@ export async function GET() {
     globalOn: switchOn,
     enabled: Boolean(s?.enabled),
     hold: Boolean(s?.hold),
+    startAt: (s?.start_at as string | null | undefined) ?? null,
     house: a.house,
     steps: ((s?.steps as ColdStep[] | undefined) ?? []).length ? s!.steps : a.house ? DEFAULT_STEPS : STARTER_STEPS,
     bookingUrl: (s?.booking_url as string | null) ?? "",
