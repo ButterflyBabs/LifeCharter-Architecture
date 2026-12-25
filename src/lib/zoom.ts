@@ -39,6 +39,7 @@ async function getAccessToken(): Promise<string> {
 
   const res = await fetch("https://zoom.us/oauth/token", {
     method: "POST",
+    cache: "no-store", // a page render would otherwise keep reusing an expired token
     headers: {
       Authorization: `Basic ${basic}`,
       "Content-Type": "application/x-www-form-urlencoded",
@@ -126,7 +127,7 @@ export async function listMasterclassRegistrants(meetingId: string = masterclass
     url.searchParams.set("page_size", "100");
     if (nextPageToken) url.searchParams.set("next_page_token", nextPageToken);
 
-    const res = await fetch(url.toString(), { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(url.toString(), { cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) {
       throw new Error(`Zoom registrants request failed: ${res.status} ${await res.text()}`);
     }
@@ -171,7 +172,7 @@ export async function meetingSchedule(meetingId: string, now: Date = new Date())
   const token = await getAccessToken();
   const url = new URL(`https://api.zoom.us/v2/meetings/${encodeURIComponent(meetingId)}`);
   url.searchParams.set("show_previous_occurrences", "true");
-  const res = await fetch(url.toString(), { headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetch(url.toString(), { cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) throw new Error(`Zoom meeting request failed: ${res.status} ${await res.text()}`);
   const m = (await res.json()) as {
     start_time?: string;
@@ -216,6 +217,7 @@ export interface ZoomPastInstance {
 export async function listMasterclassPastInstances(meetingId: string = masterclassMeetingId()): Promise<ZoomPastInstance[]> {
   const token = await getAccessToken();
   const res = await fetch(`https://api.zoom.us/v2/past_meetings/${encodeURIComponent(meetingId)}/instances`, {
+    cache: "no-store",
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error(`Zoom past instances request failed: ${res.status} ${await res.text()}`);
@@ -241,7 +243,7 @@ export async function listPastParticipants(meetingUuid: string): Promise<ZoomPar
     const url = new URL(`https://api.zoom.us/v2/past_meetings/${id}/participants`);
     url.searchParams.set("page_size", "300");
     if (next) url.searchParams.set("next_page_token", next);
-    const res = await fetch(url.toString(), { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(url.toString(), { cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) throw new Error(`Zoom participants request failed: ${res.status} ${await res.text()}`);
     const data = (await res.json()) as {
       next_page_token?: string;
@@ -266,6 +268,7 @@ export async function zoomScopes(): Promise<string> {
   const basic = Buffer.from(`${process.env.ZOOM_CLIENT_ID}:${process.env.ZOOM_CLIENT_SECRET}`).toString("base64");
   const res = await fetch("https://zoom.us/oauth/token", {
     method: "POST",
+    cache: "no-store",
     headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded" },
     body: `grant_type=account_credentials&account_id=${encodeURIComponent(accountId)}`,
   });
@@ -308,7 +311,7 @@ export async function createZoomMeeting(o: { hostEmail: string; topic: string; s
 export async function deleteZoomMeeting(id: string): Promise<void> {
   if (!isZoomConfigured() || !id) return;
   const token = await getAccessToken();
-  await fetch(`https://api.zoom.us/v2/meetings/${encodeURIComponent(id)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+  await fetch(`https://api.zoom.us/v2/meetings/${encodeURIComponent(id)}`, { method: "DELETE", cache: "no-store", headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
 }
 
 // Cloud recordings across the account in a date range (UTC days, at most a month).
@@ -334,7 +337,7 @@ export async function listAccountRecordings(fromYmd: string, toYmd: string): Pro
     url.searchParams.set("to", toYmd);
     url.searchParams.set("page_size", "300");
     if (next) url.searchParams.set("next_page_token", next);
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(url, { cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) throw new Error(`Zoom recordings request failed: ${res.status} ${await res.text()}`);
     const data = (await res.json()) as {
       next_page_token?: string;
@@ -395,7 +398,7 @@ export async function zoomDiagnostics(ids: string[]): Promise<{ configured: bool
   }
   const get = async (call: string, url: string) => {
     try {
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(url, { cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
       const body = await res.json().catch(() => ({}));
       probes.push({ call, status: res.status, detail: res.ok ? "ok" : String((body as { message?: string }).message || "").slice(0, 160) });
       return res.ok ? (body as Record<string, unknown>) : null;
@@ -435,7 +438,7 @@ export interface Attendee {
 /** The sessions a meeting (or recurring meeting) has already held. */
 export async function listPastInstances(meetingId: string): Promise<PastInstance[]> {
   const token = await getAccessToken();
-  const res = await fetch(`https://api.zoom.us/v2/past_meetings/${encodeURIComponent(meetingId)}/instances`, { headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetch(`https://api.zoom.us/v2/past_meetings/${encodeURIComponent(meetingId)}/instances`, { cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) throw new Error(`Zoom instances request failed: ${res.status}`);
   const data = (await res.json()) as { meetings?: { uuid: string; start_time: string }[] };
   return (data.meetings ?? []).map((m) => ({ uuid: m.uuid, start: m.start_time }));
@@ -450,7 +453,7 @@ export async function listPastAttendees(uuid: string): Promise<Attendee[]> {
     const url = new URL(`https://api.zoom.us/v2/past_meetings/${encodeURIComponent(encodeURIComponent(uuid))}/participants`);
     url.searchParams.set("page_size", "300");
     if (next) url.searchParams.set("next_page_token", next);
-    const res = await fetch(url.toString(), { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(url.toString(), { cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
     if (!res.ok) throw new Error(`Zoom participants request failed: ${res.status}`);
     const data = (await res.json()) as { next_page_token?: string; participants?: { name?: string; user_email?: string; duration?: number }[] };
     for (const p of data.participants ?? []) {
@@ -469,7 +472,7 @@ export async function listPastAttendees(uuid: string): Promise<Attendee[]> {
 /** A meeting's name as set in Zoom, without the "· LifeCharter Command Suite" brand suffix. */
 export async function meetingTopic(meetingId: string): Promise<string> {
   const token = await getAccessToken();
-  const res = await fetch(`https://api.zoom.us/v2/meetings/${encodeURIComponent(meetingId)}`, { headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetch(`https://api.zoom.us/v2/meetings/${encodeURIComponent(meetingId)}`, { cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) return "";
   const m = (await res.json()) as { topic?: string };
   return (m.topic || "").split("·")[0].trim();
