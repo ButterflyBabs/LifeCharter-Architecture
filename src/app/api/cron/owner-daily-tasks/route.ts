@@ -3,13 +3,16 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { ownerMasterPlanId } from "@/lib/housePlan";
 import { dayInTz } from "@/lib/tz";
+import { repeatingToday, type RepeatingRow } from "@/lib/repeatingToday";
 
 export const dynamic = "force-dynamic";
 
 // Babs's daily "What I need from you today" email (she asked for it 2026-10-05): at 9:00am Mountain,
 // every open task that needs HER (not assigned to a team member or guest, and not marked
 // owner_action = false), in three lists: overdue, due today, and the next three days, each with its
-// project. Nothing is sent on a day with nothing to show. vercel.json runs this at 15:00 and 16:00
+// project. Her repeating tasks for the day come first ("Your list for today", 2026-12-25): anything that
+// needs her daily belongs in recurring_tasks so it lands here. ?preview=YYYY-MM-DD (same secret) returns
+// that day's email and sends nothing. Nothing is sent on a day with nothing to show. vercel.json runs this at 15:00 and 16:00
 // UTC; only the run that lands on 9am Mountain sends, so daylight saving needs no change.
 // Turn it off: app_settings key "owner_daily_tasks" → {"on":false}. Same CRON_SECRET convention.
 
@@ -49,28 +52,32 @@ async function run(request: Request) {
   if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
+  const preview = new URL(request.url).searchParams.get("preview");
+  if (preview !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(preview) || (!secret && process.env.NODE_ENV === "production"))) {
+    return NextResponse.json({ error: "bad preview" }, { status: 400 });
+  }
   const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey) return NextResponse.json({ skipped: "RESEND_API_KEY not set" });
+  if (!resendKey && !preview) return NextResponse.json({ skipped: "RESEND_API_KEY not set" });
 
   const now = new Date();
   const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(now));
-  if (hour !== 9) return NextResponse.json({ skipped: "not 9am Mountain" });
-  const today = dayInTz(now.toISOString(), TZ);
+  if (!preview && hour !== 9) return NextResponse.json({ skipped: "not 9am Mountain" });
+  const today = preview ?? dayInTz(now.toISOString(), TZ);
 
   const db = createServerClient();
   const { data: settings } = await db.from("app_settings").select("key, value").in("key", ["owner_daily_tasks", "owner_daily_tasks:last_sent"]);
   const setting = new Map(((settings ?? []) as { key: string; value: string }[]).map((s) => [s.key, s.value]));
-  if (/"on"\s*:\s*false/.test(setting.get("owner_daily_tasks") || "")) return NextResponse.json({ skipped: "turned off" });
-  if (setting.get("owner_daily_tasks:last_sent") === today) return NextResponse.json({ skipped: "already sent today" });
+  if (!preview && /"on"\s*:\s*false/.test(setting.get("owner_daily_tasks") || "")) return NextResponse.json({ skipped: "turned off" });
+  if (!preview && setting.get("owner_daily_tasks:last_sent") === today) return NextResponse.json({ skipped: "already sent today" });
 
   const planId = await ownerMasterPlanId(db);
   if (!planId) return NextResponse.json({ skipped: "no owner account" });
-  if ((await nudgesPaused(db)).has(planId)) return NextResponse.json({ skipped: "away" }); // out-of-office (task 1155)
+  if (!preview && (await nudgesPaused(db)).has(planId)) return NextResponse.json({ skipped: "away" }); // out-of-office (task 1155)
   const { data: plan } = await db.from("client_master_plans").select("user_id").eq("id", planId).maybeSingle();
   const { data: prof } = plan?.user_id ? await db.from("profiles").select("email, full_name").eq("id", plan.user_id).maybeSingle() : { data: null };
   if (!prof?.email) return NextResponse.json({ skipped: "no owner email" });
 
-  const [{ data: tasks }, { data: projects }] = await Promise.all([
+  const [{ data: tasks }, { data: projects }, { data: repeatRows }, { data: repeatDone }] = await Promise.all([
     db
       .from("tasks")
       .select("id, title, priority, due_at, due_date, due_has_time, project_id")
@@ -83,7 +90,11 @@ async function run(request: Request) {
       .is("assignee_guest_id", null)
       .limit(2000),
     db.from("projects").select("id, name").eq("master_plan_id", planId),
+    db.from("recurring_tasks").select("id, title, priority, cadence, days_of_week, day_of_month, time_of_day").eq("master_plan_id", planId).order("created_at", { ascending: true }),
+    db.from("recurring_task_completions").select("recurring_task_id").eq("done_on", today),
   ]);
+  const doneIds = new Set(((repeatDone ?? []) as { recurring_task_id: string }[]).map((d) => d.recurring_task_id));
+  const repeating = repeatingToday((repeatRows ?? []) as RepeatingRow[], doneIds, today);
   const projectName = new Map(((projects ?? []) as { id: string; name: string }[]).map((p) => [p.id, p.name]));
   const horizon = addDays(today, 3);
   const items: Item[] = [];
@@ -104,7 +115,7 @@ async function run(request: Request) {
   const isFollowUp = (i: Item) => /^Follow up with /.test(i.title) && !i.project;
   const followUps = items.filter((i) => isFollowUp(i) && i.day <= today).length;
   for (let n = items.length - 1; n >= 0; n--) if (isFollowUp(items[n])) items.splice(n, 1);
-  if (!items.length && !followUps) return NextResponse.json({ sent: 0, note: "nothing due" });
+  if (!items.length && !followUps && !repeating.length) return NextResponse.json({ sent: 0, note: "nothing due" });
   const order = (a: Item, b: Item) => a.day.localeCompare(b.day) || Number(b.urgent) - Number(a.urgent) || (a.project || "~").localeCompare(b.project || "~") || a.title.localeCompare(b.title);
   const overdue = items.filter((i) => i.day < today).sort(order);
   const dueToday = items.filter((i) => i.day === today).sort(order);
@@ -118,14 +129,19 @@ async function run(request: Request) {
     const more = list.length - shown.length;
     return `<h2 style="font-size:15px;color:#2E7C83;margin:22px 0 10px;text-transform:uppercase;letter-spacing:1px">${esc(title)} (${list.length})</h2><ul style="padding-left:18px;margin:0">${shown.map((i) => line(i, showDay)).join("")}</ul>${more > 0 ? `<p style="color:#7a8a99;font-size:12.5px;margin:6px 0 0">and ${more} older. <a href="${APP_URL}/tasks" style="color:#2E7C83">See them all</a></p>` : ""}`;
   };
+  const daily = repeating.length
+    ? `<h2 style="font-size:15px;color:#2E7C83;margin:22px 0 10px;text-transform:uppercase;letter-spacing:1px">Your list for today (${repeating.length})</h2><ul style="padding-left:18px;margin:0">${repeating.map((r) => `<li style="margin:0 0 9px"><a href="${esc(r.href ?? `${APP_URL}/tasks`)}" style="color:#1a2b4a;font-weight:600;text-decoration:none">${esc(r.title)}</a><br><span style="color:#7a8a99;font-size:12.5px">${esc([r.time, r.schedule].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul>`
+    : "";
   const first = (prof.full_name || "").trim().split(/\s+/)[0] || "";
   const html = `<div style="font-family:Arial,sans-serif;font-size:14.5px;line-height:1.45;max-width:600px;color:#1a2b4a">
 <h1 style="font-size:20px;margin:0 0 4px">What I need from you today</h1>
 <p style="color:#7a8a99;margin:0">${esc(nice(today))}${first ? ` · Good morning, ${esc(first)}` : ""}</p>
-${followUps ? `<p style="margin:18px 0 0;padding:10px 14px;background:#F3EFE6;border-radius:10px"><a href="${APP_URL}/dm-pipeline" style="color:#1a2b4a;font-weight:600;text-decoration:none">${followUps} pipeline follow-up${followUps === 1 ? "" : "s"} due</a> <span style="color:#7a8a99;font-size:12.5px">· open your pipeline to see who</span></p>` : ""}${section("Due today", dueToday, false)}${section("Overdue", overdue, true, MAX_OVERDUE)}${section("Coming in the next three days", soon, true)}
+${followUps ? `<p style="margin:18px 0 0;padding:10px 14px;background:#F3EFE6;border-radius:10px"><a href="${APP_URL}/dm-pipeline" style="color:#1a2b4a;font-weight:600;text-decoration:none">${followUps} pipeline follow-up${followUps === 1 ? "" : "s"} due</a> <span style="color:#7a8a99;font-size:12.5px">· open your pipeline to see who</span></p>` : ""}${daily}${section("Due today", dueToday, false)}${section("Overdue", overdue, true, MAX_OVERDUE)}${section("Coming in the next three days", soon, true)}
 <p style="margin:24px 0 0"><a href="${APP_URL}/projects" style="display:inline-block;background:#1a2b4a;color:#fff;font-weight:bold;padding:10px 18px;border-radius:999px;text-decoration:none">Open Projects</a></p>
 <p style="color:#7a8a99;font-size:12px;margin:18px 0 0">Only tasks that need you are listed. Tasks assigned to your team, and ones being built for you, are left out.</p></div>`;
-  const subject = `What I need from you today: ${dueToday.length} due${overdue.length ? `, ${overdue.length} overdue` : ""}`;
+  const subject = `What I need from you today: ${dueToday.length + repeating.length} to do${overdue.length ? `, ${overdue.length} overdue` : ""}`;
+
+  if (preview) return NextResponse.json({ preview: today, sent: false, subject, html });
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -137,7 +153,7 @@ ${followUps ? `<p style="margin:18px 0 0;padding:10px 14px;background:#F3EFE6;bo
     return NextResponse.json({ error: "send failed" }, { status: 502 });
   }
   await db.from("app_settings").upsert({ key: "owner_daily_tasks:last_sent", value: today, updated_at: now.toISOString() }, { onConflict: "key" });
-  return NextResponse.json({ sent: 1, dueToday: dueToday.length, overdue: overdue.length, soon: soon.length });
+  return NextResponse.json({ sent: 1, repeating: repeating.length, dueToday: dueToday.length, overdue: overdue.length, soon: soon.length });
 }
 
 export const GET = run;
