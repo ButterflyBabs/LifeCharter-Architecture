@@ -14,6 +14,17 @@ test("the batch email counts what went where and escapes names", () => {
   assert.match(m.html, /900 names left/);
 });
 
+test("a group at 150 names or fewer is flagged in the subject and at the top; 151 is not", () => {
+  const at = (rowsLeft: number | null) => batchEmail("2026-12-03", [{ ...base, rowsLeft }], [], "https://example.test");
+  assert.match(at(150).subject, /^Prospect list low \(.+: 150 left\)\. Prospect batch/);
+  assert.match(at(150).html, /Time to add names/);
+  assert.match(at(0).html, /has no names left to score/);
+  for (const n of [151, null]) {
+    assert.doesNotMatch(at(n).subject, /low/);
+    assert.doesNotMatch(at(n).html, /Time to add names/);
+  }
+});
+
 test("a day with nothing scored says so, with the problem", () => {
   const m = batchEmail("2026-12-03", [{ ...base, scored: 0, reachOut: [], nurture: 0 }], ["The prospect file was not found."], "https://example.test");
   assert.match(m.subject, /nobody new was added/);

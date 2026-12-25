@@ -20,15 +20,20 @@ export type ProgramResult = {
 
 export const PROGRAM_LABEL: Record<ProgramKey, string> = { masterclass: "MasterClass", partner: "Coaching Partner" };
 
+// Babs asked to be told when a group is down to this many unscored names (2026-12-25).
+export const LOW_NAMES = 150;
+
 const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function batchEmail(day: string, results: ProgramResult[], problems: string[], appUrl: string): { subject: string; html: string } {
   const when = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
   const reach = results.reduce((n, r) => n + r.reachOut.length, 0);
   const nurture = results.reduce((n, r) => n + r.nurture, 0);
-  const subject = results.some((r) => r.scored)
+  const low = results.flatMap((r) => (r.rowsLeft !== null && r.rowsLeft <= LOW_NAMES ? [{ label: PROGRAM_LABEL[r.key], left: r.rowsLeft }] : []));
+  const alert = low.length ? `Prospect list low (${low.map((x) => `${x.label}: ${x.left} left`).join(", ")}). ` : "";
+  const subject = alert + (results.some((r) => r.scored)
     ? `Prospect batch, ${when}: ${reach} to reach out, ${nurture} to Nurture`
-    : `Prospect batch, ${when}: nobody new was added`;
+    : `Prospect batch, ${when}: nobody new was added`);
 
   const section = (r: ProgramResult) => {
     const names = r.reachOut
@@ -51,6 +56,7 @@ export function batchEmail(day: string, results: ProgramResult[], problems: stri
     <p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#C9A227;font-weight:700;margin:0 0 8px">LifeCharter Command Suite</p>
     <p style="font-size:20px;font-family:Georgia,serif;margin:0 0 8px">Today's prospect batch, ${esc(when)}</p>
     ${problems.length ? `<p style="color:#a3341f;margin:0 0 8px"><strong>Something went wrong:</strong> ${problems.map(esc).join(" ")}</p>` : ""}
+    ${low.length ? `<p style="background:#FBF3DC;border-left:4px solid #C9A227;padding:10px 12px;margin:0 0 8px"><strong>Time to add names.</strong> ${low.map((x) => (x.left ? `${x.label} has ${x.left} names left to score.` : `${x.label} has no names left to score.`)).join(" ")} Tell Claudia which list to add next.</p>` : ""}
     ${results.map(section).join("")}
     <p style="margin:22px 0 0">Nothing was sent to anyone on LinkedIn or by email. <a href="${appUrl}/dm-pipeline" style="color:#2E7C83">Open the pipelines</a></p>
   </div>`;
