@@ -5,7 +5,7 @@ import SignupForm from "./SignupForm";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Save your seat: The Command Shift MasterClass",
-  description: "Free live MasterClass with AmiLynne 'Babs' Carroll: From Hustle to Command. 60 minutes, online.",
+  description: "Free live MasterClass with Marcello Costante: From Hustle to Command. 60 minutes, online.",
 };
 
 const LANDING = "https://start.lccommandsuite.com/masterclass";
@@ -38,7 +38,7 @@ export default async function MasterclassSignupPage() {
     <main className="mx-auto max-w-xl px-4 py-12">
       <p className="text-xs font-semibold uppercase tracking-widest text-[#a8812b]">Free live MasterClass · 60 minutes</p>
       <h1 className="mt-2 text-3xl font-bold leading-tight text-[#1a2b4a] dark:text-[#F8F5F0]">The Command Shift MasterClass: From Hustle to Command</h1>
-      <p className="mt-3 text-[#1a2b4a] dark:text-[#F8F5F0]">Taught live by AmiLynne &lsquo;Babs&rsquo; Carroll, Alignment Architect. Free to attend. Live on Zoom{soon} at noon Mountain.</p>
+      <p className="mt-3 text-[#1a2b4a] dark:text-[#F8F5F0]">Taught live by Marcello Costante, Executive Consultant. Free to attend. Live on Zoom{soon} at noon Mountain.</p>
       <p className="mt-4 rounded-xl border-l-4 border-[#c9a227] bg-[#c9a227]/10 px-4 py-3 text-sm font-semibold text-[#1a2b4a] dark:text-[#F8F5F0]">{next ? "Next session: " : ""}{when}</p>
       <p className="mt-3 text-sm font-semibold text-[#8a6a15] dark:text-[#d9b95a]">Join live and get a free 2027 digital planner for founders.</p>
       <SignupForm />
