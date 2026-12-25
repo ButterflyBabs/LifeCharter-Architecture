@@ -17,8 +17,11 @@ export default async function MasterclassSignupPage() {
   let next: string | null = null;
   if (isZoomConfigured()) {
     try {
-      next = (await meetingSchedule(masterclassMeetingId())).next?.start ?? null;
-    } catch {
+      const schedule = await meetingSchedule(masterclassMeetingId());
+      next = schedule.next?.start ?? null;
+      if (!next) console.error(`masterclass-signup: Zoom gave no upcoming session (${schedule.occurrences.length} listed, last ${schedule.occurrences.at(-1)?.start ?? "none"})`);
+    } catch (e) {
+      console.error("masterclass-signup: Zoom schedule failed:", (e as Error).message);
       next = null;
     }
   }
