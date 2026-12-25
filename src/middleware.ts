@@ -15,6 +15,7 @@ import { CONSULTANT_APIS, CONSULTANT_PAGES, SALES_APIS, SALES_PAGES, memberApiAc
 
 const PUBLIC_PAGES = ["/.well-known", "/unsubscribe", "/f", "/book", "/r", "/a", "/l", "/collective", "/robots.txt", "/sitemap.xml", "/auth/confirm", "/join", "/community/sign-in", "/login", "/logout", "/forgot-password", "/reset-password", "/accept-invite", "/executive_consultation", "/certificationportal", "/get-started", "/reviews/collect", "/demo", "/schedule", "/legal", "/partner", "/p", "/masterclass-signup", "/mini-command-audit", "/business-health-check", "/m", "/investor-brief", "/checkout/thanks", "/portal", "/e", "/yr", "/go", "/sign", "/pay"];
 const PUBLIC_APIS = [
+  "/api/event-calendar", // the Apple/Outlook calendar file in Zoom event emails; the signed token is the key
   "/api/sign/", // e-signature (task 1072): a signer's private link (the token is the key, plus an emailed code)
   "/api/cron/sign-reminders", // secured by its own CRON_SECRET check, not a session
   "/api/cron/team-daily-tasks", // secured by its own CRON_SECRET check, not a session

@@ -2,6 +2,7 @@ import { createServerClient } from "@/lib/supabase/server";
 import { renderStep } from "@/lib/sequences/render";
 import { sendRendered } from "@/lib/sequences/engine";
 import { logEvent } from "@/lib/crm";
+import { addToCalendarLine } from "@/lib/eventCalendar";
 import { personalLink } from "@/lib/shortLinks";
 import { sendSms, smsAccount } from "@/lib/smsServer";
 import { dueTextKinds, textBody, textable } from "@/lib/eventTexts";
@@ -107,14 +108,16 @@ export function formatEventDateTime(startIso: string): string {
 // Fills the event-only field; renderStep then fills {{first_name}} / {{greeting}}.
 const fillEvent = (s: string | null | undefined, when: string) => (s ?? "").replace(/\{\{\s*event_date_time\s*\}\}/gi, when);
 
-export function renderEventEmail(o: { kind?: EmailKind; event: EventKey; template: Pick<EventTemplate, "subject" | "preview" | "body" | "button_label">; occurrenceStart: string; joinUrl: string; contact: { id: string; first_name: string | null } }) {
+export function renderEventEmail(o: { kind?: EmailKind; event: EventKey; template: Pick<EventTemplate, "subject" | "preview" | "body" | "button_label">; occurrenceStart: string; minutes?: number; joinUrl: string; contact: { id: string; first_name: string | null } }) {
   const when = formatEventDateTime(o.occurrenceStart);
   const t = o.template;
+  // {{add_to_calendar}} (body only) becomes Google and Apple/Outlook links holding this person's own Zoom link.
+  const calendar = () => addToCalendarLine({ event: o.event, title: EVENT_SENDERS[o.event].title, start: new Date(o.occurrenceStart).toISOString(), minutes: o.minutes || 60, joinUrl: o.joinUrl || null });
   return renderStep({
     brand: EVENT_SENDERS[o.event].brand,
     subject: fillEvent(t.subject, when),
     preview: fillEvent(t.preview, when),
-    body: fillEvent(t.body, when),
+    body: fillEvent(t.body, when).replace(/\{\{\s*add_to_calendar\s*\}\}/gi, calendar),
     buttonLabel: t.button_label ? fillEvent(t.button_label, when) : null,
     // The workbook email's button is the workbook; every other button is the registrant's own Zoom link.
     buttonUrl: o.kind === "workbook" ? WORKBOOK_URL : o.joinUrl || null,
@@ -264,7 +267,7 @@ export async function sendDueEventEmails(o: {
 
       const id = await claim(db, { ...base, status: "claimed" });
       if (!id) continue; // another run has it
-      const mail = renderEventEmail({ kind, event, template: tpl, occurrenceStart: occ.start, joinUrl: reg.joinUrl, contact: { id: contact.id, first_name: contact.first_name || reg.firstName || null } });
+      const mail = renderEventEmail({ kind, event, template: tpl, occurrenceStart: occ.start, minutes: occ.duration, joinUrl: reg.joinUrl, contact: { id: contact.id, first_name: contact.first_name || reg.firstName || null } });
       const r = await sendRendered(sender, contact.email, contact.id, mail);
       const sentAt = new Date().toISOString();
       await db
