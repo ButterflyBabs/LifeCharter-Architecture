@@ -2882,7 +2882,8 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       "On a session, press Going or Maybe. Going on a series covers every session.",
       "Press Add to calendar, or Add series to calendar for a repeating event.",
       "When it is time, press Join link. It changes to Join now 30 minutes before the start.",
-      "To catch up, open Replays, or press Live in the top row, and press Watch the replay."
+      "To catch up, open Replays, or press Live in the top row, and press Watch the replay.",
+      "When a host is broadcasting, Live in the top row shows NOW. Press it to watch and comment. Earlier broadcasts stay on the same page under From the live room."
     ],
     "health": "This does not change your scores. It gives you live coaching, learning and connection each week.",
     "tips": [

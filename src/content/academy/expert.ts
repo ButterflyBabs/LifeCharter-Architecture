@@ -407,6 +407,7 @@ export const EXPERT: Lesson[] = [
           "Press Add to calendar, or Add series to calendar for a repeating event.",
           "When it is time, press Join link. It changes to Join now 30 minutes before the start.",
           "To catch up, open Replays, or press Live in the top row, and press Watch the replay.",
+          "When a host is broadcasting, Live in the top row shows NOW. Press it to watch and comment. Earlier broadcasts stay on the same page under From the live room.",
         ],
         tips: ["Going gets you a reminder about an hour before each session. Maybe does not.", "A replay shows once it has been added, so a very recent call may not have one yet. Replays shows the last 18 months, newest first.", "On Calendar, press a day to see what is on it."],
       },
