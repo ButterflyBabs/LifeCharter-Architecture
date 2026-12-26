@@ -5,6 +5,7 @@
 // (never locked rooms). Phones add a name bar with a slide-in menu and a
 // bottom bar; their channels live under Live Chats > Public.
 import { PushMovedNotice } from "./PushMovedNotice";
+import { useLiveState } from "./LiveRoom";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -552,7 +553,8 @@ function TopNav() {
   const { showTraining } = useMenuData();
   const runsAChannel = memberships.some((m) => m.role === "admin" || m.role === "moderator");
   const under = (base: string) => pathname.startsWith(base);
-  const items: { href: string; icon: typeof Home; label: string; active: boolean; badge?: number }[] = [
+  const onAir = Boolean(useLiveState(30_000).state?.live);
+  const items: { href: string; icon: typeof Home; label: string; active: boolean; badge?: number; tag?: string }[] = [
     { href: "/community", icon: Home, label: "Main Group", active: pathname === "/community" },
     { href: "/community/messages", icon: MessageCircle, label: "Live Chats", active: under("/community/messages"), badge: unreadDms },
     { href: "/community/events", icon: CalendarDays, label: "Events", active: under("/community/events") },
@@ -562,7 +564,7 @@ function TopNav() {
     { href: "/community/notifications", icon: Bell, label: "Notifications", active: under("/community/notifications"), badge: unreadNotifications },
     { href: "/community/members", icon: Users, label: "Members", active: under("/community/members") },
     { href: "/community/partners", icon: Handshake, label: "Partners", active: under("/community/partners") },
-    { href: "/community/live", icon: Video, label: "Live", active: under("/community/live") },
+    { href: "/community/live", icon: Video, label: "Live", active: under("/community/live"), tag: onAir ? "NOW" : undefined },
     { href: "/community/support", icon: LifeBuoy, label: "Support", active: under("/community/support") },
     { href: "/community/help", icon: HelpCircle, label: "Help & Q&A", active: under("/community/help") },
     ...(isAdmin || runsAChannel ? [{ href: "/community/admin", icon: Shield, label: isAdmin ? "Admin" : "Channel admin", active: under("/community/admin") }] : []),
@@ -571,7 +573,7 @@ function TopNav() {
   return (
     <nav aria-label="Collective" className="border-b border-[var(--cm-line)] bg-[var(--cm-surface)] px-2 py-2 lg:sticky lg:top-0 lg:z-20 lg:px-4">
       <ul className="flex flex-wrap justify-center gap-1">
-        {items.map(({ href, icon: Icon, label, active, badge }) => (
+        {items.map(({ href, icon: Icon, label, active, badge, tag }) => (
           <li key={href}>
             <Link
               href={href}
@@ -584,6 +586,7 @@ function TopNav() {
               <Icon className={cn("h-4 w-4", active ? "text-white" : "text-[var(--cm-muted)]")} />
               {label}
               {!!badge && <CountDot n={badge} />}
+              {tag && <span className="rounded-full bg-[#B3261E] px-1.5 text-[10px] font-bold text-white">{tag}</span>}
             </Link>
           </li>
         ))}

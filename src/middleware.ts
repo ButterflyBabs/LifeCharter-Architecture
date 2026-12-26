@@ -27,6 +27,7 @@ const PUBLIC_APIS = [
   "/api/sms/status", // Twilio: delivery updates, checked by Twilio's signature
   "/api/sms/opt-in-image", // the opt-in screenshot Twilio and the carriers fetch for a texting number's verification (public, shows only a business name)
   "/api/cron/sms", // secured by its own CRON_SECRET check, not a session
+  "/api/cron/collective-live", // secured by its own CRON_SECRET check, not a session
   "/api/cron/bank-feeds", // secured by its own CRON_SECRET check, not a session
   "/api/cron/cold-email", // secured by its own CRON_SECRET check, not a session
   "/api/cron/cold-email-weekly", // secured by its own CRON_SECRET check, not a session

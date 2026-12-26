@@ -37,6 +37,10 @@
       "schedule": "*/5 * * * *"
     },
     {
+      "path": "/api/cron/collective-live",
+      "schedule": "*/2 * * * *"
+    },
+    {
       "path": "/api/cron/community-notify",
       "schedule": "*/5 * * * *"
     },

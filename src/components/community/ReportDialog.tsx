@@ -7,7 +7,7 @@ import { Flag } from "lucide-react";
 import { useCommunity } from "@/lib/community/context";
 import { Button, ErrorNote, Label, Modal, TextArea } from "./ui";
 
-export type ReportTarget = { type: "post" | "comment" | "message" | "profile"; id: string; userId: string; userName?: string | null };
+export type ReportTarget = { type: "post" | "comment" | "message" | "profile"; id: string; userId: string; userName?: string | null; quote?: string };
 
 const REASONS = [
   "Harassment or bullying",
@@ -37,14 +37,14 @@ export function ReportDialog({ target, onClose }: { target: ReportTarget; onClos
     setError(null);
     const { error } = await supabase
       .from("cm_reports")
-      .insert({ reporter_id: userId, target_type: target.type, target_id: target.id, reason, details: details.trim() || null });
+      .insert({ reporter_id: userId, target_type: target.type, target_id: target.id, reason, details: [target.quote ? `Live comment: "${target.quote}"` : "", details.trim()].filter(Boolean).join("\n") || null });
     setBusy(false);
     if (error) return setError("We couldn't send that report — please try again.");
     setDone(true);
   }
 
   return (
-    <Modal open onClose={onClose} title={done ? "Thank you for telling us" : `Report this ${NOUN[target.type]}`}>
+    <Modal open onClose={onClose} title={done ? "Thank you for telling us" : target.quote ? "Report this comment" : `Report this ${NOUN[target.type]}`}>
       {done ? (
         <div className="space-y-3 text-[14.5px] text-[var(--cm-body)]">
           <p>An admin will review it within 24 hours. The person you reported isn&rsquo;t told who reported them.</p>

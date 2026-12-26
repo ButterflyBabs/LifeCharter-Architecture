@@ -6,6 +6,7 @@ import { CalendarPlus, CalendarX, ChevronLeft, ChevronRight, Film, Paperclip, Pe
 import { cn } from "@/lib/utils";
 import { useCommunity } from "@/lib/community/context";
 import { dayRange, daysCovered, eventWhen, fileSize, isMultiDay, lastDay } from "@/lib/community/format";
+import { LiveRoom } from "@/components/community/LiveRoom";
 import { replayKey, replaysFor, sessionsBetween, upcomingEvents, type Session } from "@/lib/community/events";
 import { describeRule, icsLocal, rrule, ruleChoices, type RecurFreq } from "@/lib/community/recurrence";
 import { uploadCommunityFile, useFileUrl } from "@/lib/community/storage";
@@ -149,13 +150,14 @@ export default function EventsPage() {
   return (
     <div>
       <div className="flex items-start justify-between gap-3">
-        <Heading sub={live ? "Replays of live sessions." : "Alignment Anchors, office hours, workshops and more, shown in your time zone."}>{live ? "Live" : "Events"}</Heading>
+        <Heading sub={live ? "Watch live sessions and their replays." : "Alignment Anchors, office hours, workshops and more, shown in your time zone."}>{live ? "Live" : "Events"}</Heading>
         {canCreate && (
           <Button variant="gold" size="sm" onClick={() => setEditing({ kind: "session", space_ids: [] })}>
             <Plus className="h-4 w-4" /> New event
           </Button>
         )}
       </div>
+      {live && <LiveRoom />}
 
       <div className="mb-4 inline-flex rounded-full bg-[var(--cm-ink-tint)] p-1">
         {(
