@@ -174,9 +174,9 @@ function Recorder({ onClose, onUse }: { onClose: () => void; onUse: (file: File)
           <>
             <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
               {phase === "review" && take ? (
-                <video src={take.url} controls playsInline className="h-full w-full object-contain" />
+                <video key="take" src={take.url} controls playsInline className="h-full w-full object-contain" />
               ) : (
-                <video ref={live} autoPlay muted playsInline className="h-full w-full object-contain" style={facing === "user" ? { transform: "scaleX(-1)" } : undefined} />
+                <video key="live" ref={live} autoPlay muted playsInline className="h-full w-full object-contain" style={facing === "user" ? { transform: "scaleX(-1)" } : undefined} />
               )}
               {phase === "recording" && (
                 <span className="absolute left-2 top-2 rounded-full bg-[#B3261E] px-2.5 py-1 text-[13px] font-semibold text-white">
