@@ -165,6 +165,15 @@ export interface ZoomSchedule {
   next: ZoomOccurrence | null; // the next one that hasn't ended yet
 }
 
+// The MasterClass series was extended in Zoom on 2026-12-25, and Zoom can drop past occurrences when a series is edited.
+// Without the last 2026 class, everyone who registered before it would look registered for January 6 (reminders, then a
+// no-show tag), so it is always kept in the list.
+export const LAST_2026_MASTERCLASS: ZoomOccurrence = { start: "2026-12-16T19:00:00.000Z", duration: 60 };
+export function withLastSessionOf2026(meetingId: string, list: ZoomOccurrence[]): ZoomOccurrence[] {
+  if (meetingId !== masterclassMeetingId() || list.some((o) => o.start === LAST_2026_MASTERCLASS.start)) return list;
+  return [...list, LAST_2026_MASTERCLASS];
+}
+
 // A recurring meeting's occurrences (GET /meetings/{id} → occurrences[], past
 // ones included via show_previous_occurrences), or a single meeting's own
 // start_time. `next` is the first whose start + duration is still ahead.
@@ -180,9 +189,9 @@ export async function meetingSchedule(meetingId: string, now: Date = new Date())
     occurrences?: Array<{ start_time?: string; duration?: number; status?: string }>;
   };
   const base = m.duration || 60;
-  const list: ZoomOccurrence[] = (m.occurrences?.length ? m.occurrences : m.start_time ? [{ start_time: m.start_time, duration: base }] : [])
+  const list = withLastSessionOf2026(meetingId, (m.occurrences?.length ? m.occurrences : m.start_time ? [{ start_time: m.start_time, duration: base }] : [])
     .filter((o) => o.start_time && (o.status || "available") !== "deleted")
-    .map((o) => ({ start: new Date(o.start_time!).toISOString(), duration: o.duration || base }))
+    .map((o) => ({ start: new Date(o.start_time!).toISOString(), duration: o.duration || base })))
     .sort((a, b) => a.start.localeCompare(b.start));
   const next = list.find((o) => new Date(o.start).getTime() + o.duration * 60_000 > now.getTime()) ?? null;
   return { occurrences: list, next };
