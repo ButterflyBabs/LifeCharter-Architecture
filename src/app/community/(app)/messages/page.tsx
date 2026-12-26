@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { PenSquare } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { PenSquare, Search } from "lucide-react";
 import { useCommunity, useProfiles } from "@/lib/community/context";
 import { timeAgo } from "@/lib/community/format";
 import type { DmMessage } from "@/lib/community/types";
-import { Avatar, Button, Card, EmptyState, ErrorNote, Heading, Input, Label, Modal, PageLoading } from "@/components/community/ui";
+import { Avatar, Button, Card, EmptyState, ErrorNote, Input, Label, Modal, PageLoading } from "@/components/community/ui";
+import { PublicChats } from "@/components/community/PublicChats";
+import { cn } from "@/lib/utils";
 import { GroupAvatar, PeopleChooser, groupNames, type Chosen } from "@/components/community/PeopleChooser";
 
 interface ThreadRow {
@@ -21,7 +23,17 @@ interface ThreadRow {
 }
 
 export default function MessagesPage() {
-  const { supabase, userId, blockedIds } = useCommunity();
+  return (
+    <Suspense>
+      <Chats />
+    </Suspense>
+  );
+}
+
+function Chats() {
+  const { supabase, userId, blockedIds, unreadDms } = useCommunity();
+  const tab = useSearchParams()?.get("tab") === "public" ? "public" : "private";
+  const [q, setQ] = useState("");
   const router = useRouter();
   const [threads, setThreads] = useState<ThreadRow[] | null>(null);
   const [composing, setComposing] = useState(false);
@@ -89,21 +101,46 @@ export default function MessagesPage() {
 
   return (
     <div>
-      <div className="flex items-start justify-between gap-3">
-        <Heading sub="Private conversations with fellow members — one-on-one or in a small group.">Messages</Heading>
-        <Button variant="gold" size="sm" onClick={() => setComposing(true)}>
-          <PenSquare className="h-4 w-4" /> New
-        </Button>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <h1 className="mr-1 font-editorial text-[28px] font-semibold text-[var(--cm-ink)]">Chats</h1>
+        {([["public", "Public"], ["private", "Private"]] as const).map(([t, name]) => (
+          <button
+            key={t}
+            onClick={() => router.replace(`/community/messages?tab=${t}`, { scroll: false })}
+            aria-pressed={tab === t}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-[13.5px] font-semibold",
+              tab === t ? "border-[var(--cm-ink)] bg-[var(--cm-navy)] text-white" : "border-[var(--cm-line-strong)] bg-[var(--cm-surface)] text-[var(--cm-ink)]"
+            )}
+          >
+            {name}
+            {t === "private" && !!unreadDms && <span className="rounded-full bg-[#D4AF63] px-1.5 text-[11px] font-bold text-[#1F2B3A]">{unreadDms}</span>}
+          </button>
+        ))}
+        <button
+          onClick={() => setComposing(true)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--cm-line-strong)] bg-[var(--cm-surface)] px-4 py-1.5 text-[13.5px] font-semibold text-[var(--cm-ink)] hover:border-[#D4AF63]"
+        >
+          <PenSquare className="h-4 w-4" /> Message
+        </button>
       </div>
-      {threads === null ? (
+      <div className="relative mb-3">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cm-faint)]" aria-hidden />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" aria-label="Search chats" className="pl-10" />
+      </div>
+      {tab === "public" ? (
+        <PublicChats q={q} />
+      ) : threads === null ? (
         <PageLoading />
       ) : threads.length === 0 ? (
         <EmptyState icon="💬" title="No conversations yet">
-          Start one from a member&rsquo;s profile, or tap <strong>New</strong> to message one person or a few at once.
+          Start one from a member&rsquo;s profile, or tap <strong>Message</strong> to message one person or a few at once.
         </EmptyState>
       ) : (
         <Card className="divide-y divide-[var(--cm-line-soft)] overflow-hidden">
-          {threads.map((t) => {
+          {threads
+            .filter((t) => !q.trim() || [t.title, ...t.others.map((id) => people[id]?.display_name)].join(" ").toLowerCase().includes(q.trim().toLowerCase()))
+            .map((t) => {
             const first = t.others[0] ? people[t.others[0]] : undefined;
             const names = t.others.map((id) => people[id]?.display_name?.split(" ")[0] ?? "").filter(Boolean);
             const label = t.isGroup ? t.title || groupNames(names) || "Group conversation" : first?.display_name ?? "…";

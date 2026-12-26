@@ -268,16 +268,16 @@
     "reviewed": "2026-11-02"
   },
   "e-collective": {
-    "hash": "d3ab4740c5e22eaf",
-    "reviewed": "2026-11-02"
+    "hash": "eaccc1ef5a13f5b0",
+    "reviewed": "2026-12-26"
   },
   "e-people": {
-    "hash": "108b9a967d301553",
-    "reviewed": "2026-11-02"
+    "hash": "ffbefb39fa0f2445",
+    "reviewed": "2026-12-26"
   },
   "e-journal": {
-    "hash": "fd40453a320463f3",
-    "reviewed": "2026-11-02"
+    "hash": "94d1a16396bc300c",
+    "reviewed": "2026-12-26"
   },
   "ec-assessments": {
     "hash": "84adae49e166061f",
@@ -312,8 +312,8 @@
     "reviewed": "2026-11-02"
   },
   "es-questions": {
-    "hash": "944bfaf9b6e0bc9f",
-    "reviewed": "2026-11-03"
+    "hash": "8639f96640d5ce0f",
+    "reviewed": "2026-12-26"
   },
   "es-canada": {
     "hash": "72010eb351f3558e",
@@ -324,7 +324,7 @@
     "reviewed": "2026-11-02"
   },
   "e-final": {
-    "hash": "dc515594c0255865",
-    "reviewed": "2026-11-02"
+    "hash": "2d22eb5843f90054",
+    "reviewed": "2026-12-26"
   }
 }

@@ -1,11 +1,13 @@
 "use client";
 
-// The settled member's Home feed: a "Share with the Collective" box, then
-// posts from Community and the member's own program channels, newest
-// activity first, loading more as they scroll and updating live. Program
-// posts carry a soft tint of their program's colour; the latest
-// announcement from the past week stays pinned on top.
+// The Home feed: a "Share something" box, filter buttons, then posts from
+// Community and the member's own program channels, newest activity first,
+// loading more as they scroll and updating live. Program posts carry a soft
+// tint of their program's colour; the latest announcement from the past week
+// stays pinned on top.
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Image as ImageIcon, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCommunity } from "@/lib/community/context";
 import { tintFor } from "@/lib/community/tints";
@@ -16,7 +18,9 @@ import { MentionTextArea, useMentions } from "./MentionTextArea";
 import { Avatar, Button, Card, EmptyState, ErrorNote, Spinner } from "./ui";
 
 const PAGE = 12;
-type Filter = "all" | "community" | "programs";
+type Filter = "all" | "community" | "updates" | "wins" | "programs";
+const chip = "shrink-0 rounded-xl border px-3.5 py-1.5 text-[13.5px] font-semibold transition";
+const chipOff = "border-[var(--cm-line-strong)] bg-[var(--cm-surface)] text-[var(--cm-ink)] hover:border-[#D4AF63]";
 
 export function HomeFeed({ spaces, explore }: { spaces: Space[]; explore?: React.ReactNode }) {
   const { supabase, channels } = useCommunity();
@@ -31,10 +35,16 @@ export function HomeFeed({ spaces, explore }: { spaces: Space[]; explore?: React
   const spaceById = useMemo(() => new Map(spaces.map((s) => [s.id, s])), [spaces]);
   const programSpaces = spaces.filter((s) => s.slug !== "commons");
   const feedChannels = useMemo(() => {
-    const allowed = new Set(
-      spaces.filter((s) => (filter === "all" ? true : filter === "community" ? s.slug === "commons" : s.slug !== "commons")).map((s) => s.id)
-    );
-    return channels.filter((c) => allowed.has(c.space_id));
+    const slugOf = new Map(spaces.map((s) => [s.id, s.slug]));
+    return channels.filter((c) => {
+      const space = slugOf.get(c.space_id);
+      if (!space) return false;
+      if (filter === "community") return space === "commons" && c.kind !== "announcements" && c.slug !== "wins";
+      if (filter === "updates") return c.kind === "announcements";
+      if (filter === "wins") return c.slug === "wins";
+      if (filter === "programs") return space !== "commons";
+      return true;
+    });
   }, [channels, spaces, filter]);
   const channelById = useMemo(() => new Map(channels.map((c) => [c.id, c])), [channels]);
   const ids = feedChannels.map((c) => c.id);
@@ -139,11 +149,12 @@ export function HomeFeed({ spaces, explore }: { spaces: Space[]; explore?: React
     const s = spaceById.get(p.space_id);
     return s && s.slug !== "commons" ? tintFor(s.slug) : undefined;
   };
-  const shown = (posts ?? []).filter((p) => p.id !== pinned?.id);
+  const showPinned = filter === "all" || filter === "updates";
+  const shown = (posts ?? []).filter((p) => !(showPinned && p.id === pinned?.id));
 
   const card = (p: Post, isPinned = false) => (
     <div key={p.id} className="space-y-1">
-      {isPinned && <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--cm-gold-text)]">📣 Announcement</p>}
+      {isPinned && <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--cm-gold-text)]">📌 Pinned</p>}
       <PostCard
         post={p}
         reactions={reactions[p.id] ?? []}
@@ -160,33 +171,29 @@ export function HomeFeed({ spaces, explore }: { spaces: Space[]; explore?: React
     <section aria-label="Community feed" className="space-y-4">
       <HomeComposer spaces={spaces} onPosted={(p) => setPosts((prev) => [p, ...(prev ?? []).filter((x) => x.id !== p.id)])} />
 
-      {programSpaces.length > 0 && (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Show posts from">
-          {(
-            [
-              ["all", "All"],
-              ["community", "Community"],
-              ["programs", "My programs"],
-            ] as [Filter, string][]
-          ).map(([f, name]) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              aria-pressed={filter === f}
-              className={cn(
-                "rounded-full border px-3 py-1 text-[13px] font-semibold transition",
-                filter === f
-                  ? "border-[var(--cm-ink)] bg-[var(--cm-navy)] text-white"
-                  : "border-[var(--cm-line-strong)] bg-[var(--cm-surface)] text-[var(--cm-ink)] hover:border-[#D4AF63]"
-              )}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Show posts from">
+        {(
+          [
+            ["all", "All"],
+            ["community", "General"],
+            ["updates", "Updates"],
+            ["wins", "Wins"],
+            ...(programSpaces.length ? [["programs", "My programs"]] : []),
+          ] as [Filter, string][]
+        ).map(([f, name]) => (
+          <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={cn(chip, filter === f ? "border-[var(--cm-ink)] bg-[var(--cm-navy)] text-white" : chipOff)}>
+            {name}
+          </button>
+        ))}
+        <Link href="/community/events?view=past" className={cn(chip, chipOff)}>
+          Lives
+        </Link>
+        <Link href="/community/saved" className={cn(chip, chipOff)}>
+          Saved
+        </Link>
+      </div>
 
-      {pinned && filter !== "programs" && card(pinned, true)}
+      {pinned && showPinned && card(pinned, true)}
 
       {posts === null ? (
         <div className="flex justify-center py-10">
@@ -270,13 +277,17 @@ function HomeComposer({ spaces, onPosted }: { spaces: Space[]; onPosted: (p: Pos
         <Avatar name={profile?.display_name} url={profile?.avatar_url} size={40} />
         <div className="min-w-0 flex-1 space-y-2.5">
           {!open ? (
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              className="block w-full truncate rounded-xl border border-[var(--cm-line-strong)] bg-[var(--cm-surface)] px-3.5 py-2.5 text-left text-[15px] text-[var(--cm-faint)] transition hover:border-[#D4AF63]"
-            >
-              Share with the Collective…
-            </button>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => setOpen(true)} className="min-w-0 flex-1 truncate py-2 text-left text-[15.5px] text-[var(--cm-faint)]">
+                Share something
+              </button>
+              <button type="button" onClick={() => setOpen(true)} aria-label="Add a photo" className="rounded-lg p-2 text-[var(--cm-muted)] hover:bg-black/5">
+                <ImageIcon className="h-5 w-5" />
+              </button>
+              <button type="button" onClick={() => setOpen(true)} aria-label="Add a video" className="rounded-lg p-2 text-[var(--cm-muted)] hover:bg-black/5">
+                <Video className="h-5 w-5" />
+              </button>
+            </div>
           ) : (
             <>
               <MentionTextArea

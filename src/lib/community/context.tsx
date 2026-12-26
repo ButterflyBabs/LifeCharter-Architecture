@@ -25,6 +25,8 @@ interface CommunityState {
   blockedIds: Set<string>; // people I've blocked
   plusIds: Set<string>; // members with Collective Plus (for the badge)
   isPlus: boolean; // do I have Collective Plus?
+  savedIds: Set<string>; // posts I've saved
+  toggleSaved: (postId: string) => Promise<void>;
   block: (userId: string) => Promise<void>;
   unblock: (userId: string) => Promise<void>;
   refresh: () => Promise<void>;
@@ -57,6 +59,9 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [blockedIds, setBlockedIds] = useState<Set<string>>(new Set());
   const [plusIds, setPlusIds] = useState<Set<string>>(new Set());
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const savedRef = useRef(savedIds);
+  savedRef.current = savedIds;
   const uidRef = useRef<string | null>(null);
 
   const refreshCounts = useCallback(async () => {
@@ -99,6 +104,11 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
       supabase.from("cm_space_members").select("*").eq("user_id", user.id),
       supabase.from("cm_blocks").select("blocked_id").eq("blocker_id", user.id),
     ]);
+    void supabase
+      .from("cm_saved_posts")
+      .select("post_id")
+      .eq("user_id", user.id)
+      .then(({ data }: { data: { post_id: string }[] | null }) => setSavedIds(new Set((data ?? []).map((r) => r.post_id))));
     void supabase.rpc("cm_plus_member_ids").then(({ data }: { data: string[] | null }) => setPlusIds(new Set(data ?? [])));
     setBlockedIds(new Set(((blk.data as { blocked_id: string }[]) ?? []).map((b) => b.blocked_id)));
     let me = (prof.data as Profile) ?? null;
@@ -177,6 +187,28 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     [supabase]
   );
 
+  // Save or unsave a post: shows at once, and is put back if the save fails.
+  const toggleSaved = useCallback(
+    async (postId: string) => {
+      const uid = uidRef.current;
+      if (!uid) return;
+      const had = savedRef.current.has(postId);
+      const set = (saved: boolean) =>
+        setSavedIds((prev) => {
+          const next = new Set(prev);
+          if (saved) next.add(postId);
+          else next.delete(postId);
+          return next;
+        });
+      set(!had);
+      const { error } = had
+        ? await supabase.from("cm_saved_posts").delete().eq("user_id", uid).eq("post_id", postId)
+        : await supabase.from("cm_saved_posts").insert({ user_id: uid, post_id: postId });
+      if (error) set(had);
+    },
+    [supabase]
+  );
+
   const value = useMemo<CommunityState>(() => {
     const memberSet = new Map(memberships.map((m) => [m.space_id, m]));
     return {
@@ -194,6 +226,8 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
       blockedIds,
       plusIds,
       isPlus: userId ? plusIds.has(userId) : false,
+      savedIds,
+      toggleSaved,
       block,
       unblock,
       refresh,
@@ -203,7 +237,7 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
       spaceBySlug: (slug) => spaces.find((s) => s.slug === slug),
       channelsFor: (id) => channels.filter((c) => c.space_id === id),
     };
-  }, [loading, supabase, userId, email, profile, isAdmin, spaces, channels, memberships, unreadDms, unreadNotifications, blockedIds, plusIds, block, unblock, refresh, refreshCounts]);
+  }, [loading, supabase, userId, email, profile, isAdmin, spaces, channels, memberships, unreadDms, unreadNotifications, blockedIds, plusIds, savedIds, toggleSaved, block, unblock, refresh, refreshCounts]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

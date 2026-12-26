@@ -87,7 +87,7 @@ export async function POST(req: Request) {
     <tr><td style="font-size:27px;color:#1F2B3A;padding:8px 0 12px">Your invitation is here</td></tr>
     <tr><td style="font-family:Arial,sans-serif;font-size:15px;line-height:1.65;color:#2E3A46">
       ${first ? `Hi ${esc(first)},<br><br>` : ""}Welcome. The Collective is where people living on purpose and founders leading mission-driven businesses set their intention each week, share what moved, and build alongside people who understand the work.<br><br>
-      Your membership is free. Accept your invitation below — it takes about a minute.
+      Accept your invitation below — it takes about a minute.
     </td></tr>
     <tr><td style="padding:24px 0 8px"><a href="${link}" style="display:inline-block;background:#D4AF63;color:#1F2B3A;font-family:Arial,sans-serif;font-weight:700;padding:14px 26px;border-radius:10px;text-decoration:none">Accept your invitation</a></td></tr>
     <tr><td style="font-family:Arial,sans-serif;font-size:13.5px;color:#56616E;padding-bottom:18px">Your invite code: <strong style="letter-spacing:2px;color:#1F2B3A">${esc(code)}</strong></td></tr>
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
       to: email,
       subject: "Your invitation to The LifeCharter Collective",
       html,
-      text: `${first ? `Hi ${first},\n\n` : ""}Your invitation to The LifeCharter Collective is here. Membership is free.\n\nAccept your invitation: ${link}\nYour invite code: ${code}\n\nFirst steps: introduce yourself in Start Here, set this week's intention in your private Alignment Journal, and join the next live Alignment Anchor.`,
+      text: `${first ? `Hi ${first},\n\n` : ""}Your invitation to The LifeCharter Collective is here.\n\nAccept your invitation: ${link}\nYour invite code: ${code}\n\nFirst steps: introduce yourself in Start Here, set this week's intention in your private Alignment Journal, and join the next live Alignment Anchor.`,
     }),
   });
   if (!res.ok) {

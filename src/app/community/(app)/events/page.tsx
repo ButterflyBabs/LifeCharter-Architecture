@@ -109,7 +109,11 @@ function useReplays(sessions: Session[] | null, reloadKey: number) {
 
 export default function EventsPage() {
   const { supabase, spaces, isAdmin, canModerate } = useCommunity();
+  // "Lives" on Home links straight to the replays.
   const [view, setView] = useState<View>("upcoming");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("view") === "past") setView("past");
+  }, []);
   const [sessions, setSessions] = useState<Session[] | null>(null);
   const [editing, setEditing] = useState<Partial<CommunityEvent> | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -143,7 +147,7 @@ export default function EventsPage() {
   return (
     <div>
       <div className="flex items-start justify-between gap-3">
-        <Heading sub="Alignment Anchors, office hours, workshops and more — shown in your time zone.">LifeCharter Live</Heading>
+        <Heading sub="Alignment Anchors, office hours, workshops and more, shown in your time zone.">Events</Heading>
         {canCreate && (
           <Button variant="gold" size="sm" onClick={() => setEditing({ kind: "session", space_ids: [] })}>
             <Plus className="h-4 w-4" /> New event
@@ -154,9 +158,9 @@ export default function EventsPage() {
       <div className="mb-4 inline-flex rounded-full bg-[var(--cm-ink-tint)] p-1">
         {(
           [
-            ["upcoming", "Upcoming"],
+            ["upcoming", "Coming up"],
+            ["past", "Replays"],
             ["calendar", "Calendar"],
-            ["past", "Past & replays"],
           ] as [View, string][]
         ).map(([t, label]) => (
           <button
@@ -190,6 +194,11 @@ export default function EventsPage() {
         </EmptyState>
       ) : (
         <div className="space-y-3">
+          {view === "upcoming" && (
+            <p className="text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[var(--cm-muted)]">
+              {sessions.length} {sessions.length === 1 ? "event" : "events"} coming up
+            </p>
+          )}
           {sessions.map((s) => (
             <EventCard
               key={`${s.event.id}-${s.date}`}
@@ -229,6 +238,38 @@ export default function EventsPage() {
           }}
         />
       )}
+    </div>
+  );
+}
+
+// "Starts in" boxes: days, hours, minutes and seconds, ticking.
+function Countdown({ to }: { to: Date }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (now === null) return null;
+  const left = Math.floor((to.getTime() - now) / 1000);
+  if (left <= 0) return <p className="mt-2 text-[13px] font-semibold text-red-700">● Happening now</p>;
+  const parts: [number, string][] = [
+    [Math.floor(left / 86_400), "Days"],
+    [Math.floor(left / 3600) % 24, "Hrs"],
+    [Math.floor(left / 60) % 60, "Min"],
+    [left % 60, "Sec"],
+  ];
+  return (
+    <div className="mt-2" role="timer" aria-label={`Starts in ${parts[0][0]} days, ${parts[1][0]} hours and ${parts[2][0]} minutes`}>
+      <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[var(--cm-muted)]">Starts in</p>
+      <div className="mt-1 grid max-w-[260px] grid-cols-4 gap-1.5" aria-hidden>
+        {parts.map(([n, unit]) => (
+          <span key={unit} className="rounded-lg bg-[var(--cm-ink-tint)] py-1 text-center">
+            <span className="block text-[17px] font-bold tabular-nums leading-tight text-[var(--cm-ink)]">{String(n).padStart(2, "0")}</span>
+            <span className="block text-[9.5px] font-semibold uppercase tracking-wider text-[var(--cm-muted)]">{unit}</span>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -315,6 +356,7 @@ function EventCard({
               <Repeat className="h-3.5 w-3.5" /> {repeats}
             </p>
           )}
+          {upcoming && !compact && <Countdown to={s.start} />}
           {e.description && !compact && <RichText text={e.description} className="mt-2 text-[14.5px]" />}
           {replay && (replay.title || replay.notes) && (
             <div className="mt-3 rounded-xl border border-[var(--cm-line-soft)] bg-[var(--cm-fill)] px-3 py-2.5">

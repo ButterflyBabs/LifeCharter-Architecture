@@ -37,7 +37,7 @@ export async function GET(req: Request) {
           <div style={{ marginTop: 20, fontSize: 32, color: "#2E3A46", fontFamily: serifFamily }}>Where LifeCharter and LifeCharter Command Suite members gather.</div>
           <div style={{ marginTop: 34, display: "flex" }}>
             <div style={{ background: "#D4AF63", color: "#1F2B3A", fontSize: 26, fontWeight: 700, padding: "16px 30px", borderRadius: 14, fontFamily: "sans-serif" }}>
-              Request your free invitation
+              Request your invitation
             </div>
           </div>
         </div>

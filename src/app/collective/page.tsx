@@ -10,9 +10,9 @@ import { COLLECTIVE_CANONICAL_BASE, COLLECTIVE_LANDING_URL } from "@/lib/collect
 const URL_BASE = COLLECTIVE_CANONICAL_BASE;
 const PAGE_URL = COLLECTIVE_LANDING_URL;
 const OG_URL = `${URL_BASE}/collective/og`;
-const TITLE = "The LifeCharter Collective — A Free Community for Purpose-Led Lives & Mission-Driven Businesses";
+const TITLE = "The LifeCharter Collective — A Community for Purpose-Led Lives & Mission-Driven Businesses";
 const DESCRIPTION =
-  "Your life. Your life's work. You don't have to build either alone. Join The LifeCharter Collective — a free community for purpose-led lives and mission-driven businesses: weekly live sessions, accountability, a private alignment journal and aligned action.";
+  "Your life. Your life's work. You don't have to build either alone. Join The LifeCharter Collective — a community for purpose-led lives and mission-driven businesses: weekly live sessions, accountability, a private alignment journal and aligned action.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(URL_BASE),
@@ -37,14 +37,14 @@ export const metadata: Metadata = {
     url: PAGE_URL,
     siteName: "LifeCharter",
     title: "Your Life. Your Life's Work. You Don't Have to Build Either Alone — The LifeCharter Collective",
-    description: "A free community for purpose-led lives and mission-driven businesses. Weekly live sessions, real accountability and a private alignment journal.",
+    description: "A community for purpose-led lives and mission-driven businesses. Weekly live sessions, real accountability and a private alignment journal.",
     locale: "en_US",
     images: [{ url: OG_URL, width: 1200, height: 630, alt: "Your life. Your life's work. You don't have to build either alone — The LifeCharter Collective" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Your Life. Your Life's Work. You Don't Have to Build Either Alone — The LifeCharter Collective",
-    description: "A free community for purpose-led lives and mission-driven businesses.",
+    description: "A community for purpose-led lives and mission-driven businesses.",
     images: [OG_URL],
   },
   icons: { apple: "/community-icons/apple-touch-icon.png" },
@@ -95,8 +95,8 @@ const REASONS = [
 
 const FAQS = [
   {
-    q: "Is The LifeCharter Collective really free?",
-    a: "Yes. Membership is free: the community, live sessions, your private Alignment Journal, messages, events and the Library. Collective Plus is an optional upgrade for members who want Mariposa, the LifeCharter AI coach.",
+    q: "What does membership include?",
+    a: "The community, live sessions, your private Alignment Journal, messages, events and the Library. Collective Plus is an optional upgrade for members who want Mariposa, the LifeCharter AI coach.",
   },
   {
     q: "Who is the Collective for?",
@@ -126,7 +126,7 @@ const FAQS = [
 
 const STEPS = [
   { n: "01", title: "Request your invitation", body: "Enter your name and email. Your personal link and invite code arrive in under a minute." },
-  { n: "02", title: "Accept it", body: "Create your free account with your code. It takes about a minute." },
+  { n: "02", title: "Accept it", body: "Create your account with your code. It takes about a minute." },
   { n: "03", title: "Introduce yourself", body: "Say hello in Start Here. The Collective will say hello back." },
   { n: "04", title: "Set your first intention", body: "Open your Alignment Journal and name what you're aligning with this week." },
 ];
@@ -249,7 +249,7 @@ export default function CollectiveLanding({ searchParams }: { searchParams?: { d
         <section style={HERO_BG} className="px-4 pb-16 pt-28 sm:px-6 sm:pb-24 sm:pt-36">
           <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
             <div>
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.22em] text-[#A8873F]">A free community for purpose-led lives and mission-driven businesses</p>
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.22em] text-[#A8873F]">A community for purpose-led lives and mission-driven businesses</p>
               <h1 className="mt-3 font-editorial text-[44px] font-semibold leading-[1.02] tracking-[-0.01em] sm:text-[56px]">Your life. Your life&rsquo;s work.<span className="mt-3 block text-[28px] leading-[1.15] sm:text-[34px]">You don&rsquo;t have to build either alone.</span></h1>
               <p className="mt-5 max-w-xl font-editorial text-[20px] leading-relaxed text-[#2E3A46] sm:text-[22px]">
                 The LifeCharter Collective is where people who lead with purpose set their intention each week, share what moved, and build alongside others who
@@ -259,7 +259,7 @@ export default function CollectiveLanding({ searchParams }: { searchParams?: { d
             </div>
             <div id="invite" className="scroll-mt-24 rounded-[26px] border border-[#E6DDCB] bg-white/90 p-6 shadow-[0_2px_4px_rgba(31,43,58,0.05),0_30px_60px_-30px_rgba(31,43,58,0.45)] backdrop-blur sm:p-8">
               <p className="font-editorial text-[28px] font-semibold leading-tight">Request your invitation</p>
-              <p className="mb-4 mt-1 text-[14.5px] text-[#56616E]">Membership is free. Your personal link and invite code arrive by email.</p>
+              <p className="mb-4 mt-1 text-[14.5px] text-[#56616E]">Your personal link and invite code arrive by email.</p>
               <InviteForm source="landing-hero" />
             </div>
           </div>
@@ -342,7 +342,7 @@ export default function CollectiveLanding({ searchParams }: { searchParams?: { d
                 href="#invite"
                 className="inline-block rounded-xl bg-gradient-to-br from-[#E9D7A9] via-[#D4AF63] to-[#B8923F] px-7 py-4 text-[15.5px] font-semibold text-[#1F2B3A] shadow-[0_14px_30px_-14px_rgba(184,146,63,0.95)] hover:brightness-105"
               >
-                Request your free invitation
+                Request your invitation
               </a>
             </div>
           </div>
@@ -371,12 +371,12 @@ export default function CollectiveLanding({ searchParams }: { searchParams?: { d
         <section className="bg-white px-4 py-16 sm:px-6 sm:py-24" aria-labelledby="membership">
           <div className="mx-auto max-w-5xl">
             <h2 id="membership" className="text-center font-editorial text-[36px] font-semibold sm:text-[44px]">
-              Start free. Add Mariposa when you&rsquo;re ready.
+              Join the Collective. Add Mariposa when you&rsquo;re ready.
             </h2>
             <div className="mt-10 grid gap-5 md:grid-cols-2">
               <div className="rounded-[22px] border border-[#E6DDCB] bg-[#FBF9F4] p-7">
                 <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#A8873F]">Membership</p>
-                <p className="mt-1 font-editorial text-[44px] font-semibold leading-none">Free</p>
+                <p className="mt-1 font-editorial text-[44px] font-semibold leading-none">By invitation</p>
                 <ul className="mt-5 space-y-2 text-[15px] text-[#2E3A46]">
                   {["The whole community and every conversation", "Live sessions, reminders and replays", "Your private Alignment Journal", "Messages and the member directory", "The LifeCharter Library", "The app on your phone"].map((x) => (
                     <li key={x} className="flex gap-2">
@@ -408,7 +408,7 @@ export default function CollectiveLanding({ searchParams }: { searchParams?: { d
                     </li>
                   ))}
                 </ul>
-                <p className="mt-5 text-[13px] leading-relaxed text-[#F3EEE4]/75">Join free first, then add Plus from inside the Collective whenever you like. Mariposa prepares; you decide.</p>
+                <p className="mt-5 text-[13px] leading-relaxed text-[#F3EEE4]/75">Join first, then add Plus from inside the Collective whenever you like. Mariposa prepares; you decide.</p>
               </div>
             </div>
           </div>

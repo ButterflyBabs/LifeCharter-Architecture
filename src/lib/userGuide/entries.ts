@@ -2660,7 +2660,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       "Choose This week or Next week.",
       "Press Zoom on a call. It changes to Join now 10 minutes before the call starts.",
       "Press See all calls and replays for the full schedule.",
-      "In the Collective's Events, open Past & replays to watch a call you missed."
+      "In the Collective's Events, open Replays to watch a call you missed."
     ],
     "health": "This does not change your scores. It gives you live coaching and support each week.",
     "tips": [
@@ -2670,7 +2670,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "questions": [
       {
         "q": "Where do I find a replay?",
-        "a": "Press See all calls and replays on the card, then open Past & replays in the Collective's Events."
+        "a": "Press See all calls and replays on the card, then open Replays in the Collective's Events."
       },
       {
         "q": "Why is the card empty?",
@@ -2729,7 +2729,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       {
         "id": "replays",
         "title": "Replays",
-        "body": "Once a call's recording is ready, its replay is added to that session in the Collective, under Events and Past & replays.",
+        "body": "Once a call's recording is ready, its replay is added to that session in the Collective, under Events and then Replays.",
         "keywords": [
           "replay",
           "recording",
@@ -2753,14 +2753,14 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       "Press The Collective in the left menu. It opens at collective.lccommandsuite.com.",
       "Sign in with your usual email and password the first time.",
       "If you are new, follow Four small steps to settle in, then press the I'm settled button to hide them.",
-      "Read your Home cards: Alignment Anchor, Your Intention, Your Next Session and Share a Win.",
-      "Press Share with the Collective to post, and choose where under Post to.",
-      "Use the Collective's own menu for My Journal, Messages, Notifications, Events, Members and Help & FAQ."
+      "Tap a face at the top to see that member. Under the search box are your shortcuts: This week's Anchor, your intention, your next session and Share a win.",
+      "Press Share something to post, and choose where under Post to.",
+      "Use the Collective's own menu for Chats, Events, Training, My Journal, Saved, Members, Notifications and Help & FAQ."
     ],
     "health": "This does not change your scores. It gives you community, live support and people who understand what you are building.",
     "tips": [
-      "On a phone, the bottom bar has Home, Channels, Messages, Events and Me.",
-      "Above your feed, choose All, Community or My programs to narrow what you see.",
+      "On a phone, the bottom bar has Home, Chats, Events and Training. Your photo is at the top left, and the menu button at the top right holds everything else, including Dark and Light.",
+      "Above your feed, choose All, General, Updates, Wins or My programs. Lives opens the replays and Saved opens the posts you bookmarked.",
       "Hide What you missed with its X when you do not need it.",
       "The Command Suite button in the Collective's menu takes you back to your Suite."
     ],
@@ -2803,7 +2803,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       {
         "id": "collective-home-and-feed",
         "title": "Collective Home and feed",
-        "body": "At the top of Home is Search posts and replies, then What you missed and your four cards. Below them is a Share with the Collective box and your feed of newest activity. The latest announcement from the past week stays on top.",
+        "body": "At the top of Home is a row of member photos, then the search box with four shortcuts. Below them are What you missed, the Share something box, the filter buttons and your feed of newest activity. Each post has Like, Reply and a bookmark that saves it for you. The latest announcement from the past week stays pinned on top.",
         "keywords": [
           "home",
           "feed",
@@ -2872,27 +2872,27 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "area": "Daily Operations",
     "where": "Daily Operations > The Collective > Events",
     "href": "/community/events",
-    "what": "LifeCharter Live: Alignment Anchors, office hours, workshops and more, shown in your time zone. The full coaching call schedule and replays are here too.",
+    "what": "Events: Alignment Anchors, office hours, workshops and more, shown in your time zone, each with a countdown. The full coaching call schedule and replays are here too.",
     "ai": "Has an AI button",
     "aiNote": "My focus note on a past session writes one private takeaway and a next step. It uses your own AI key, or Mariposa on your Collective Plus allowance. Hosts also get Write recap, which drafts a recap from pasted notes. It uses the host's own AI key, or LifeCharter's key if they have none, and never counts against a Plus allowance. Nothing posts until the host presses Post recap.",
     "steps": [
       "Open Events from the Collective's menu, or from the bottom bar on a phone.",
-      "Choose Upcoming, Calendar or Past & replays.",
+      "Choose Coming up, Replays or Calendar.",
       "On a session, press Going or Maybe. Going on a series covers every session.",
       "Press Add to calendar, or Add series to calendar for a repeating event.",
       "When it is time, press Join link. It changes to Join now 30 minutes before the start.",
-      "To catch up, open Past & replays and press Watch the replay."
+      "To catch up, open Replays and press Watch the replay."
     ],
     "health": "This does not change your scores. It gives you live coaching, learning and connection each week.",
     "tips": [
       "Going gets you a reminder about an hour before each session. Maybe does not.",
       "On Calendar, press a day to see what is on it.",
-      "Your Next Session on Collective Home opens the next one for you."
+      "The Next shortcut under the search box on Collective Home opens your next session."
     ],
     "questions": [
       {
         "q": "Where is the replay of a call I missed?",
-        "a": "Open Past & replays and find the session. A replay shows there once it has been added, so a very recent call may not have one yet."
+        "a": "Open Replays and find the session. A replay shows there once it has been added, so a very recent call may not have one yet."
       },
       {
         "q": "Why can't I see a session someone mentioned?",
@@ -2928,7 +2928,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "sections": [
       {
         "id": "events-lifecharter-live",
-        "title": "Events (LifeCharter Live)",
+        "title": "Events",
         "body": "Each session shows its type, who it is for, the time and any repeat pattern. Series have one RSVP and a reminder before each session. Add to calendar saves a calendar file for your own calendar.",
         "keywords": [
           "lifecharter live",
@@ -2941,7 +2941,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       },
       {
         "id": "events-past-and-replays",
-        "title": "Past & replays",
+        "title": "Replays",
         "body": "Past sessions from the last 18 months, newest first. Press Watch the replay when one has been added, or Read the recap when the host has posted one.",
         "keywords": [
           "replay",
@@ -2985,7 +2985,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "tips": [
       "Wins start with sharing on, and intentions start with it off. The journal remembers your last choice, so check the switch before you save.",
       "Monday and Friday journal reminders come in the app and by push. Turn them off in your profile if you prefer, but that also stops the Sunday review.",
-      "Your Intention and Share a Win on Collective Home open the same entries."
+      "Set your intention and Share a win on Collective Home open the same entries."
     ],
     "questions": [
       {
@@ -3103,13 +3103,13 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "id": "lifecharter-library",
     "name": "LifeCharter Library",
     "area": "Daily Operations",
-    "where": "Daily Operations > The Collective > LifeCharter Library",
+    "where": "Daily Operations > The Collective > Training",
     "href": "/community/library",
     "what": "Templates, worksheets, recordings and tools in one place, grouped by category. Each item is a file, a video or a link.",
     "ai": "Has an AI button",
     "aiNote": "Ask the Library answers your question from Library items you can see and lists the items it used under From. It uses your own AI key, or Mariposa on your Collective Plus allowance. Of your own words, only your question is sent. Browsing and searching the Library do not use AI.",
     "steps": [
-      "Open LifeCharter Library from the Collective's menu.",
+      "Open Training from the Collective's menu, or from the bottom bar on a phone. It holds the LifeCharter Library.",
       "Choose Library at the top, or a channel if it has its own resources.",
       "Type in Search to find an item by its title, description or category.",
       "Press an item's title to open it in a new tab.",
@@ -3122,7 +3122,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     ],
     "questions": [
       {
-        "q": "Why don't I see the Library in the Collective's menu?",
+        "q": "Why don't I see Training in the Collective's menu?",
         "a": "It appears once there is something in it."
       },
       {
@@ -3261,17 +3261,17 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "id": "collective-on-your-phone",
     "name": "The Collective on your phone",
     "area": "Daily Operations",
-    "where": "On your phone: The Collective > Me > Put the Collective on your phone",
+    "where": "On your phone: The Collective > your photo > Put the Collective on your phone",
     "href": "/community/profile#app",
     "what": "The Collective on your phone, with its own icon and push notifications. It is the same live community you see on the web. The Put the Collective on your phone card in your profile shows the exact steps for your phone and browser.",
     "ai": "Has an AI button",
     "aiNote": "The same buttons as on the web, on the same AI: your own key, or Mariposa on your Collective Plus allowance. Nothing about AI is different on your phone.",
     "steps": [
       "On your phone, open collective.lccommandsuite.com/community in Safari or Chrome and sign in.",
-      "Press Me in the bottom bar.",
+      "Press your photo at the top left.",
       "Find Put the Collective on your phone and follow the steps it shows for your phone.",
       "Open the Collective from its new icon on your home screen.",
-      "In Me, under Notifications, press Turn on."
+      "On your profile, under Notifications, press Turn on."
     ],
     "health": "This does not change your scores. It keeps your community within reach during the day.",
     "tips": [
@@ -3329,17 +3329,17 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "id": "collective-channels-and-posts",
     "name": "Collective channels and posts",
     "area": "Daily Operations",
-    "where": "Daily Operations > The Collective > Community and Your Channels in the Collective's menu",
+    "where": "Daily Operations > The Collective > Chats > Public, or the channels in the Collective's menu",
     "href": "/community/s/commons",
     "what": "Channels are the areas of the Collective, such as Community and any program you belong to. Each channel holds conversations on one topic, where members post, reply and react.",
     "ai": "Has an AI button",
     "aiNote": "Help me say this rewrites your draft Warmer, Clearer or Shorter in your own voice. Catch me up summarizes a post with six or more replies. Both use your own AI key, or Mariposa on your Collective Plus allowance. Nothing posts for you. You review it and press Post or Reply yourself.",
     "steps": [
-      "Open a channel from the Collective's menu. On a phone, press Channels in the bottom bar.",
+      "Open a channel from the Collective's menu. On a phone, press Chats in the bottom bar, then Public.",
       "Press a conversation in the channel to read it.",
       "Press the box at the top, write your post, and type @ to tag someone.",
       "Press Photo / video to add a file, then press Post.",
-      "Press a post to open it, then reply or add a reaction.",
+      "Press Like or a reaction on a post, press Reply to answer, or press the bookmark to save it to Saved.",
       "Press the three dots on a post to edit, delete or report it."
     ],
     "health": "This does not change your scores. It gives you a place to ask, share and be encouraged by people doing the same work.",
@@ -3389,7 +3389,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       {
         "id": "spaces-and-channels",
         "title": "Channels",
-        "body": "Your menu lists Community, Your Channels and Start Here. A channel page shows its conversations, upcoming events and members. Public channels can be read before you join. Private ones show only once you belong to them.",
+        "body": "Your menu lists Community, Your Channels and Start Here, and on a phone Chats > Public lists them all. A channel page shows its conversations, upcoming events and members. Public channels can be read before you join. Private ones show only once you belong to them.",
         "keywords": [
           "channels",
           "spaces",
@@ -3419,14 +3419,14 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "id": "collective-messages",
     "name": "Collective messages",
     "area": "Daily Operations",
-    "where": "Daily Operations > The Collective > Messages",
+    "where": "Daily Operations > The Collective > Chats > Private",
     "href": "/community/messages",
     "what": "Private conversations with fellow members, one-on-one or in a small group.",
     "ai": "Has an AI button",
     "aiNote": "Help me say this appears above the box once you have written a little. It rewrites your draft Warmer, Clearer or Shorter in your own voice, using your own AI key or Mariposa on your Collective Plus allowance. It never sends for you. Private messages are not scanned by the Collective's safety check.",
     "steps": [
-      "Open Messages from the Collective's menu, or from the bottom bar on a phone.",
-      "Press New and choose one person, or two or more for a group.",
+      "Open Chats from the Collective's menu, or from the bottom bar on a phone, and choose Private.",
+      "Press Message and choose one person, or two or more for a group.",
       "For a group, add a Group name if you like.",
       "Press the button at the bottom to start the conversation.",
       "Write your message. Press Enter to send, or Shift and Enter for a new line."
@@ -3435,7 +3435,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "tips": [
       "You can also press Message on any member's profile.",
       "Press the image button beside the box to add a photo or video.",
-      "New messages show as a count on Messages, not in your Notifications list."
+      "New messages show as a count on Chats, not in your Notifications list."
     ],
     "questions": [
       {

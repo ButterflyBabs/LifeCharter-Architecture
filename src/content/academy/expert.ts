@@ -353,10 +353,10 @@ export const EXPERT: Lesson[] = [
           "Press The Collective in the left menu, under Daily Operations. It opens at collective.lccommandsuite.com.",
           "Sign in with your usual email and password the first time.",
           "If you are new, follow Four small steps to settle in, then press the I'm settled button to hide them.",
-          "Read your Home cards: Alignment Anchor, Your Intention, Your Next Session and Share a Win.",
-          "Press Share with the Collective to post, and choose where under Post to.",
+          "Tap a face at the top to see that member. Under the search box are your shortcuts: This week's Anchor, your intention, your next session and Share a win.",
+          "Press Share something to post, and choose where under Post to.",
         ],
-        tips: ["Above your feed, choose All, Community or My programs to narrow what you see.", "On Home, hide What you missed with its X when you do not need it.", "Old links to the Collective forward to the new address on their own. If you used push notifications or a home screen icon on the old address, switch them on once more on the new one."],
+        tips: ["Above your feed, choose All, General, Updates, Wins or My programs. Lives opens the replays and Saved opens the posts you bookmarked.", "On Home, hide What you missed with its X when you do not need it.", "Old links to the Collective forward to the new address on their own. If you used push notifications or a home screen icon on the old address, switch them on once more on the new one."],
       },
       {
         heading: "Why it may be missing",
@@ -364,13 +364,13 @@ export const EXPERT: Lesson[] = [
       },
       {
         heading: "Channels and posts",
-        text: "Channels are the areas of the Collective, such as Community and any program you belong to. Each holds conversations on one topic. Your menu lists Community, Your Channels and Start Here. Public channels can be read before you join. Private ones show only once you belong to them.",
+        text: "Channels are the areas of the Collective, such as Community and any program you belong to. Each holds conversations on one topic. Your menu lists Community, Your Channels and Start Here, and on a phone Chats > Public lists them all. Public channels can be read before you join. Private ones show only once you belong to them.",
         steps: [
-          "Open a channel from the Collective's menu. On a phone, press Channels in the bottom bar.",
+          "Open a channel from the Collective's menu. On a phone, press Chats in the bottom bar, then Public.",
           "Press a conversation in the channel to read it.",
           "Press the box at the top, write your post, and type @ to tag someone.",
           "Press Photo / video to add a file, then press Post.",
-          "Press a post to open it, then reply or add a reaction.",
+          "Press Like or a reaction on a post, press Reply to answer, or press the bookmark to save it to Saved.",
           "Press the three dots on a post to edit, delete or report it.",
         ],
         tips: [
@@ -398,16 +398,16 @@ export const EXPERT: Lesson[] = [
       },
       {
         heading: "Events and replays",
-        text: "LifeCharter Live holds Alignment Anchors, office hours, workshops and more, shown in your time zone. The full coaching call schedule and replays are here too. You see events for the whole Collective and for channels you can open.",
+        text: "Events holds Alignment Anchors, office hours, workshops and more, shown in your time zone, each with a countdown. The full coaching call schedule and replays are here too. You see events for the whole Collective and for channels you can open.",
         steps: [
           "Open Events from the Collective's menu, or from the bottom bar on a phone.",
-          "Choose Upcoming, Calendar or Past & replays.",
+          "Choose Coming up, Replays or Calendar.",
           "On a session, press Going or Maybe. Going on a series covers every session.",
           "Press Add to calendar, or Add series to calendar for a repeating event.",
           "When it is time, press Join link. It changes to Join now 30 minutes before the start.",
-          "To catch up, open Past & replays and press Watch the replay.",
+          "To catch up, open Replays and press Watch the replay.",
         ],
-        tips: ["Going gets you a reminder about an hour before each session. Maybe does not.", "A replay shows once it has been added, so a very recent call may not have one yet. Past & replays shows the last 18 months, newest first.", "On Calendar, press a day to see what is on it."],
+        tips: ["Going gets you a reminder about an hour before each session. Maybe does not.", "A replay shows once it has been added, so a very recent call may not have one yet. Replays shows the last 18 months, newest first.", "On Calendar, press a day to see what is on it."],
       },
       {
         heading: "What AI can do here",
@@ -418,15 +418,15 @@ export const EXPERT: Lesson[] = [
         text: "The Collective can have its own icon and push notifications on your phone. It is the same live community you see on the web.",
         steps: [
           "On your phone, open collective.lccommandsuite.com/community in Safari or Chrome and sign in.",
-          "Press Me in the bottom bar.",
+          "Press your photo at the top left.",
           "Find Put the Collective on your phone and follow the steps it shows for your phone.",
           "Open the Collective from its new icon on your home screen.",
-          "In Me, under Notifications, press Turn on.",
+          "On your profile, under Notifications, press Turn on.",
         ],
         tips: ["If you opened the link inside Instagram or Facebook, press the menu and choose Open in browser first. Those apps cannot install it.", "On iPhone, push notifications only work once you open the Collective from its home screen icon."],
       },
     ],
-    tryIt: { label: "Open The Collective", href: "/community", task: "Find Your Next Session and one channel you belong to.", question: "What question about your business would you most like to ask people doing the same work?" },
+    tryIt: { label: "Open The Collective", href: "/community", task: "Find your next session and one channel you belong to.", question: "What question about your business would you most like to ask people doing the same work?" },
     questions: [
       { id: "e5-1", q: "The Collective asks you to sign in again. Why?", right: "It has its own address, so it keeps its own sign-in", wrong: ["Your password expired", "Your account was closed", "You need a new login"], why: "Use the same email and password." },
       { id: "e5-2", q: "Can other members see your business data?", right: "No, nothing from your Command Suite is shared with the community", wrong: ["Yes, your scores", "Yes, your income", "Only your team can"], why: "The Collective is a separate space." },
@@ -451,14 +451,14 @@ export const EXPERT: Lesson[] = [
       },
       {
         heading: "Where it is",
-        text: "All of this lives inside the Collective, which has its own menu. Messages and Members are in that menu, and on a phone Messages is in the bottom bar. Your profile is under your photo and name at the bottom of the Collective's menu, or under Me on a phone. Your Collective profile is separate from your Suite settings.",
+        text: "All of this lives inside the Collective, which has its own menu. Chats and Members are in that menu, and on a phone Chats is in the bottom bar. Your profile is under your photo and name, at the bottom of the menu on a computer and at the top left on a phone. Your Collective profile is separate from your Suite settings.",
       },
       {
         heading: "Messages",
-        text: "Messages are private conversations with fellow members, one-on-one or in a small group. New messages show as a count on Messages, not in your Notifications list.",
+        text: "Messages are private conversations with fellow members, one-on-one or in a small group. New messages show as a count on Chats, not in your Notifications list.",
         steps: [
-          "Open Messages from the Collective's menu, or from the bottom bar on a phone.",
-          "Press New and choose one person, or two or more for a group.",
+          "Open Chats from the Collective's menu, or from the bottom bar on a phone, and choose Private.",
+          "Press Message and choose one person, or two or more for a group.",
           "For a group, add a Group name if you like.",
           "Press the button at the bottom to start the conversation.",
           "Write your message. Press Enter to send, or Shift and Enter for a new line.",
@@ -506,7 +506,7 @@ export const EXPERT: Lesson[] = [
       },
       {
         heading: "Notifications and your assistant",
-        text: "The Notifications page lists announcements, replies, tags, event reminders and journal nudges. Press one to open it, or press Mark all read. Push arrives on your devices, and email gathers anything still unread. In Messages, Help me say this appears once you have written a little. It rewrites your draft Warmer, Clearer or Shorter in your own voice, using your own AI key or Mariposa on your Collective Plus allowance. It never sends for you. Your profile has a Mariposa (AI) card with a Withdraw permission button.",
+        text: "The Notifications page lists announcements, replies, tags, event reminders and journal nudges. Press one to open it, or press Mark all read. Push arrives on your devices, and email gathers anything still unread. In a private chat, Help me say this appears once you have written a little. It rewrites your draft Warmer, Clearer or Shorter in your own voice, using your own AI key or Mariposa on your Collective Plus allowance. It never sends for you. Your profile has a Mariposa (AI) card with a Withdraw permission button.",
       },
       {
         heading: "Deleting a Collective account",
@@ -515,7 +515,7 @@ export const EXPERT: Lesson[] = [
     ],
     tryIt: { label: "Open your Collective profile", href: "/community/profile", task: "Find Privacy and Per channel, and set them the way you want.", question: "Who in the Collective could help your business most, and what would you ask them?" },
     questions: [
-      { id: "e6-1", q: "Where do new messages show?", right: "As a count on Messages, not in your Notifications list", wrong: ["Only by email", "In your Tasks", "In your bell in the Suite"], why: "Your Notifications page lists announcements, replies, tags, event reminders and journal nudges." },
+      { id: "e6-1", q: "Where do new messages show?", right: "As a count on Chats, not in your Notifications list", wrong: ["Only by email", "In your Tasks", "In your bell in the Suite"], why: "Your Notifications page lists announcements, replies, tags, event reminders and journal nudges." },
       { id: "e6-2", q: "You block a member. Are they told?", right: "No, and you can press Unblock anytime", wrong: ["Yes, by email", "Yes, on their profile", "Only if they message you"], why: "They are not told." },
       { id: "e6-3", q: "You want to stay out of the member directory. What do you do?", right: "Turn off Show me in the member directory in your profile, then press Save changes", wrong: ["Delete your account", "Leave every channel", "Ask each member"], why: "Your choice stays under Privacy in your Collective profile." },
       { id: "e6-4", q: "Who can see your phone number in the Collective?", right: "Only admins", wrong: ["Every member", "Your channels", "Your Plus coach"], why: "Your phone number is private." },
@@ -537,7 +537,7 @@ export const EXPERT: Lesson[] = [
       },
       {
         heading: "Where it is",
-        text: "Open My Journal from the Collective's menu. It sits inside The Collective, under Daily Operations in the left menu of the Suite. Collective Plus and the LifeCharter Library are in the same menu. Your Intention and Share a Win on Collective Home open the same entries.",
+        text: "Open My Journal from the Collective's menu. It sits inside The Collective, under Daily Operations in the left menu of the Suite. Collective Plus and Training, which holds the LifeCharter Library, are in the same menu. Set your intention and Share a win on Collective Home open the same entries.",
       },
       {
         heading: "One week in your journal",
@@ -592,10 +592,10 @@ export const EXPERT: Lesson[] = [
         text: "The 90-day focus, Sunday week in review, Monthly report, journal Export and Ask the Library. Monthly report and Export show once you have at least one journal entry. Posting, conversations, messages, events and your journal stay in your membership without it. Turning off journal reminders also stops the Sunday review. An invited team member uses their account owner's AI key. Plus is added on the web.",
       },
       {
-        heading: "The LifeCharter Library",
-        text: "Templates, worksheets, recordings and tools, grouped by category. Each item is a file, a video or a link. The Library shows in the menu once there is something in it. Browsing and searching the Library do not use AI.",
+        heading: "Training: the LifeCharter Library",
+        text: "Templates, worksheets, recordings and tools, grouped by category. Each item is a file, a video or a link. It opens from Training, which shows in the menu once there is something in it. Browsing and searching the Library do not use AI.",
         steps: [
-          "Open LifeCharter Library from the Collective's menu.",
+          "Open Training from the Collective's menu, or from the bottom bar on a phone.",
           "Choose Library at the top, or a channel if it has its own resources.",
           "Type in Search to find an item by its title, description or category.",
           "Press an item's title to open it in a new tab.",

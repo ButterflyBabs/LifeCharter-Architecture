@@ -1,14 +1,16 @@
 "use client";
 
 // App frame for The LifeCharter Collective. Desktop: navy sidebar with the
-// member's own spaces (never locked rooms). Mobile: slim top bar + bottom tab
-// bar, with the sidebar as a slide-over drawer for "Spaces".
+// member's own spaces (never locked rooms). Mobile: a top bar (your photo and
+// name, events, journal, alerts, menu), a floating bottom bar (Home, Chats,
+// Events, Training) and a slide-in menu. Channels on a phone live under
+// Chats > Public.
 import { PushMovedNotice } from "./PushMovedNotice";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, CalendarDays, ChevronDown, HelpCircle, Home, NotebookPen, Library, Sparkles, LogOut, Menu, MessageCircle, Settings2, Shield, Users, X, ArrowLeftRight } from "lucide-react";
+import { Bell, Bookmark, CalendarDays, ChevronDown, Contrast, GraduationCap, HelpCircle, Home, NotebookPen, Search, Sparkles, LogOut, Menu, MessageCircle, MessagesSquare, Settings2, Shield, Users, X, ArrowLeftRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SUITE_HOST } from "@/lib/collective";
 import { CommunityProvider, useCommunity } from "@/lib/community/context";
@@ -68,19 +70,12 @@ function Frame({ children }: { children: ReactNode }) {
         <Sidebar />
       </aside>
 
-      {/* Mobile drawer */}
-      {drawer && (
-        <div className="fixed inset-0 z-[60] lg:hidden" onClick={() => setDrawer(false)}>
-          <div className="absolute inset-0 bg-[#1F2B3A]/50" />
-          <div className="absolute inset-y-0 left-0 w-[86%] max-w-[320px] bg-[#1A2E44] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <Sidebar onClose={() => setDrawer(false)} />
-          </div>
-        </div>
-      )}
+      {/* Mobile menu */}
+      {drawer && <MenuDrawer onClose={() => setDrawer(false)} />}
 
       <MobileTopBar onMenu={() => setDrawer(true)} />
 
-      <main className="pb-24 lg:ml-[272px] lg:pb-10">
+      <main className="pb-28 lg:ml-[272px] lg:pb-10">
         <div className="mx-auto w-full max-w-[860px] px-4 pt-4 sm:px-6 lg:pt-8">
           <SuiteRedirectNotice />
           <PushMovedNotice />
@@ -88,7 +83,7 @@ function Frame({ children }: { children: ReactNode }) {
         </div>
       </main>
 
-      <MobileTabBar onSpaces={() => setDrawer(true)} />
+      <MobileTabBar />
     </div>
   );
 }
@@ -153,10 +148,10 @@ function useSignOut() {
   };
 }
 
-function Sidebar({ onClose }: { onClose?: () => void }) {
-  const { supabase, spaces, channelsFor, isMember, isAdmin, profile, memberships, unreadDms, unreadNotifications, isPlus } = useCommunity();
-  const pathname = usePathname() || "";
-  const native = useIsNativeApp();
+// The other LifeCharter apps this member can open, and whether Training has
+// anything in it yet (it stays hidden from members while empty).
+function useMenuData() {
+  const { supabase, isAdmin } = useCommunity();
   // The other LifeCharter apps this member can open (shown at the bottom).
   const [apps, setApps] = useState<{ suite: boolean; program: boolean }>({ suite: false, program: false });
   useEffect(() => {
@@ -173,6 +168,14 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
       .is("deleted_at", null)
       .then(({ count }: { count: number | null }) => setLibraryCount(count ?? 0));
   }, [supabase]);
+  return { apps, showTraining: isAdmin || (libraryCount ?? 0) > 0 };
+}
+
+function Sidebar() {
+  const { spaces, channelsFor, isMember, isAdmin, profile, memberships, unreadDms, unreadNotifications, isPlus } = useCommunity();
+  const pathname = usePathname() || "";
+  const native = useIsNativeApp();
+  const { apps, showTraining } = useMenuData();
   const signOut = useSignOut();
   const [viewAs, setViewAs] = useViewAs();
   const { collapsed, toggle } = useCollapsedChannels();
@@ -213,23 +216,17 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
             <span className="block font-editorial text-[21px] font-semibold text-[#FAF8F3]">Collective</span>
           </span>
         </Link>
-        {onClose && (
-          <button onClick={onClose} aria-label="Close menu" className="rounded-lg p-1.5 text-[#F3EEE4]/70 hover:bg-white/10">
-            <X className="h-5 w-5" />
-          </button>
-        )}
       </div>
 
       {(() => {
         const items = [
           { href: "/community", icon: Home, label: "Home", active: pathname === "/community" },
-          { href: "/community/journal", icon: NotebookPen, label: "My Journal", active: pathname.startsWith("/community/journal") },
-          { href: "/community/messages", icon: MessageCircle, label: "Messages", active: pathname.startsWith("/community/messages"), badge: unreadDms },
-          { href: "/community/notifications", icon: Bell, label: "Notifications", active: pathname.startsWith("/community/notifications"), badge: unreadNotifications },
+          { href: "/community/messages", icon: MessageCircle, label: "Chats", active: pathname.startsWith("/community/messages"), badge: unreadDms },
           { href: "/community/events", icon: CalendarDays, label: "Events", active: pathname.startsWith("/community/events") },
-          ...(isAdmin || (libraryCount ?? 0) > 0
-            ? [{ href: "/community/library", icon: Library, label: "LifeCharter Library", active: pathname.startsWith("/community/library") }]
-            : []),
+          ...(showTraining ? [{ href: "/community/library", icon: GraduationCap, label: "Training", active: pathname.startsWith("/community/library") }] : []),
+          { href: "/community/notifications", icon: Bell, label: "Notifications", active: pathname.startsWith("/community/notifications"), badge: unreadNotifications },
+          { href: "/community/journal", icon: NotebookPen, label: "My Journal", active: pathname.startsWith("/community/journal") },
+          { href: "/community/saved", icon: Bookmark, label: "Saved", active: pathname.startsWith("/community/saved") },
           { href: "/community/members", icon: Users, label: "Members", active: pathname.startsWith("/community/members") },
           ...(!native || isPlus ? [{ href: "/community/plus", icon: Sparkles, label: isPlus ? "My Plus" : "Collective Plus", active: pathname.startsWith("/community/plus") }] : []),
           { href: "/community/help", icon: HelpCircle, label: "Help & FAQ", active: pathname.startsWith("/community/help") },
@@ -343,7 +340,7 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
               ))}
             </div>
             <p className="mt-1 text-[11px] leading-snug text-[#F3EEE4]/45">
-              {viewAs === "member" ? "Showing the channels a free member sees." : "Showing every channel."}
+              {viewAs === "member" ? "Showing the channels a member sees." : "Showing every channel."}
             </p>
           </div>
         )}
@@ -445,52 +442,198 @@ function NavItem({ href, icon: Icon, label, active, badge }: { href: string; ico
   );
 }
 
-function MobileTopBar({ onMenu }: { onMenu: () => void }) {
-  const { unreadNotifications } = useCommunity();
+// The phone menu: a panel from the right with everything that isn't on the
+// bottom bar.
+function MenuDrawer({ onClose }: { onClose: () => void }) {
+  const { profile, isAdmin, memberships, isPlus, unreadNotifications } = useCommunity();
+  const router = useRouter();
+  const pathname = usePathname() || "";
+  const native = useIsNativeApp();
+  const { apps } = useMenuData();
+  const signOut = useSignOut();
+  const [viewAs, setViewAs] = useViewAs();
+  const { dark, setPref } = useThemePref();
+  const runsAChannel = memberships.some((m) => m.role === "admin" || m.role === "moderator");
+
+  const search = () => {
+    onClose();
+    if (pathname === "/community") document.getElementById("cm-search")?.focus();
+    else router.push("/community#search");
+  };
+
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--cm-line)] bg-[var(--cm-ground)] px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur lg:hidden">
-      <button onClick={onMenu} aria-label="Open menu" className="rounded-lg p-2 text-[var(--cm-ink)] hover:bg-black/5">
+    <div className="fixed inset-0 z-[60] lg:hidden" onClick={onClose}>
+      <div className="absolute inset-0 bg-[#1F2B3A]/50" />
+      <nav
+        aria-label="Menu"
+        onClick={(e) => {
+          e.stopPropagation();
+          if ((e.target as HTMLElement).closest("a")) onClose();
+        }}
+        className="absolute inset-y-0 right-0 w-[86%] max-w-[340px] overflow-y-auto bg-[var(--cm-surface)] pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-[env(safe-area-inset-top)] shadow-2xl"
+      >
+        <div className="flex items-center gap-3 border-b border-[var(--cm-line)] px-4 py-3.5">
+          <Link href="/community/profile" className="flex min-w-0 flex-1 items-center gap-3">
+            <Avatar name={profile?.display_name} url={profile?.avatar_url} size={44} />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold text-[var(--cm-ink)]">{profile?.display_name ?? "Your profile"}</span>
+              <span className="block text-[12.5px] text-[var(--cm-muted)]">View your profile</span>
+            </span>
+          </Link>
+          <button onClick={onClose} aria-label="Close menu" className="rounded-full p-2 text-[var(--cm-muted)] hover:bg-black/5">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <MenuGroup label="Go to">
+          <MenuRow icon={Search} label="Search" onClick={search} />
+        </MenuGroup>
+        <MenuGroup label="People & channels">
+          <MenuRow icon={MessagesSquare} label="Channels" href="/community/messages?tab=public" />
+          <MenuRow icon={Users} label="Members" href="/community/members" />
+        </MenuGroup>
+        <MenuGroup label="You">
+          <MenuRow icon={Bookmark} label="Saved" href="/community/saved" />
+          <MenuRow icon={NotebookPen} label="My Journal" href="/community/journal" />
+          {(!native || isPlus) && <MenuRow icon={Sparkles} label={isPlus ? "My Plus" : "Collective Plus"} href="/community/plus" />}
+        </MenuGroup>
+        <MenuGroup label="Settings">
+          <MenuRow icon={Bell} label="Notifications" href="/community/notifications" badge={unreadNotifications} />
+          <div className="flex items-center gap-3 px-4 py-2.5 text-[14.5px] text-[var(--cm-ink)]">
+            <Contrast className="h-[18px] w-[18px] text-[var(--cm-muted)]" />
+            <span className="flex-1">Appearance</span>
+            <span className="inline-flex rounded-full bg-[var(--cm-ink-tint)] p-0.5" role="group" aria-label="Appearance">
+              {([["dark", "Dark"], ["light", "Light"]] as const).map(([v, label]) => (
+                <button
+                  key={v}
+                  onClick={() => setPref(v)}
+                  aria-pressed={dark === (v === "dark")}
+                  className={cn("rounded-full px-2.5 py-1 text-[12px] font-semibold", dark === (v === "dark") ? "bg-[var(--cm-navy)] text-white" : "text-[var(--cm-muted-2)]")}
+                >
+                  {label}
+                </button>
+              ))}
+            </span>
+          </div>
+          <MenuRow icon={Settings2} label="Profile & settings" href="/community/profile" />
+          <MenuRow icon={HelpCircle} label="Help & FAQ" href="/community/help" />
+          {(isAdmin || runsAChannel) && <MenuRow icon={Shield} label={isAdmin ? "Admin" : "Channel admin"} href="/community/admin" />}
+          {isAdmin && (
+            <div className="flex items-center gap-3 px-4 py-2.5 text-[14.5px] text-[var(--cm-ink)]">
+              <Users className="h-[18px] w-[18px] text-[var(--cm-muted)]" />
+              <span className="flex-1">Viewing as</span>
+              <span className="inline-flex rounded-full bg-[var(--cm-ink-tint)] p-0.5" role="group" aria-label="Viewing as">
+                {(["member", "admin"] as const).map((v) => (
+                  <button
+                    key={v}
+                    onClick={() => setViewAs(v)}
+                    aria-pressed={viewAs === v}
+                    className={cn("rounded-full px-2.5 py-1 text-[12px] font-semibold", viewAs === v ? "bg-[var(--cm-navy)] text-white" : "text-[var(--cm-muted-2)]")}
+                  >
+                    {v === "member" ? "Member" : "Admin"}
+                  </button>
+                ))}
+              </span>
+            </div>
+          )}
+        </MenuGroup>
+        <div className="mt-2 border-t border-[var(--cm-line)] pt-2">
+          {apps.suite && <MenuRow icon={ArrowLeftRight} label="Command Suite" href={`https://${SUITE_HOST}/`} />}
+          {apps.program && <MenuRow icon={ArrowLeftRight} label="LifeCharter Program" href="https://lifecharter.life/app" />}
+          <MenuRow icon={LogOut} label="Sign out" onClick={signOut} />
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+function MenuGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="pt-3">
+      <p className="px-4 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[var(--cm-gold-text)]">{label}</p>
+      {children}
+    </div>
+  );
+}
+
+function MenuRow({ icon: Icon, label, href, onClick, badge }: { icon: typeof Home; label: string; href?: string; onClick?: () => void; badge?: number }) {
+  const cls = "flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14.5px] text-[var(--cm-ink)] hover:bg-[var(--cm-fill)]";
+  const inner = (
+    <>
+      <Icon className="h-[18px] w-[18px] text-[var(--cm-muted)]" />
+      <span className="flex-1">{label}</span>
+      {!!badge && <CountDot n={badge} />}
+    </>
+  );
+  return href ? (
+    <Link href={href} className={cls}>
+      {inner}
+    </Link>
+  ) : (
+    <button onClick={onClick} className={cls}>
+      {inner}
+    </button>
+  );
+}
+
+function CountDot({ n, className }: { n: number; className?: string }) {
+  return <span className={cn("min-w-[18px] rounded-full bg-[#D4AF63] px-1.5 text-center text-[11px] font-bold leading-[18px] text-[#1F2B3A]", className)}>{n > 99 ? "99+" : n}</span>;
+}
+
+function MobileTopBar({ onMenu }: { onMenu: () => void }) {
+  const { profile, unreadNotifications } = useCommunity();
+  const icon = "relative rounded-lg p-2 text-[var(--cm-ink)] hover:bg-black/5";
+  return (
+    <header className="sticky top-0 z-40 flex items-center gap-1 border-b border-[var(--cm-line)] bg-[var(--cm-ground)] px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur lg:hidden">
+      <Link href="/community/profile" className="flex min-w-0 flex-1 items-center gap-2.5">
+        <Avatar name={profile?.display_name} url={profile?.avatar_url} size={38} />
+        <span className="truncate text-[15px] font-semibold text-[var(--cm-ink)]">{profile?.display_name ?? "Your profile"}</span>
+      </Link>
+      <Link href="/community/events" aria-label="Events" className={icon}>
+        <CalendarDays className="h-5 w-5" />
+      </Link>
+      <Link href="/community/journal" aria-label="My Journal" className={icon}>
+        <NotebookPen className="h-5 w-5" />
+      </Link>
+      <Link href="/community/notifications" aria-label="Notifications" className={icon}>
+        <Bell className="h-5 w-5" />
+        {!!unreadNotifications && <CountDot n={unreadNotifications} className="absolute -right-0.5 top-0" />}
+      </Link>
+      <button onClick={onMenu} aria-label="Open menu" className={icon}>
         <Menu className="h-5 w-5" />
       </button>
-      <Link href="/community" className="flex items-center gap-2">
-        <Image src="/collective-emblem.png" alt="" width={32} height={32} className="h-8 w-8" />
-        <span className="font-editorial text-[19px] font-semibold text-[var(--cm-ink)]">The Collective</span>
-      </Link>
-      <Link href="/community/notifications" aria-label="Notifications" className="relative rounded-lg p-2 text-[var(--cm-ink)] hover:bg-black/5">
-        <Bell className="h-5 w-5" />
-        {!!unreadNotifications && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#D4AF63] ring-2 ring-[#FAF8F3]" />}
-      </Link>
     </header>
   );
 }
 
-function MobileTabBar({ onSpaces }: { onSpaces: () => void }) {
+function MobileTabBar() {
   const pathname = usePathname() || "";
-  const { unreadDms, profile } = useCommunity();
-  const tab = "flex flex-1 flex-col items-center gap-0.5 py-2 text-[10.5px] font-semibold";
-  const on = "text-[var(--cm-ink)]";
-  const off = "text-[var(--cm-muted)]";
+  const { unreadDms } = useCommunity();
+  const { showTraining } = useMenuData();
+  const chats = pathname.startsWith("/community/messages") || pathname.startsWith("/community/s/");
+  const tabs = [
+    { href: "/community", icon: Home, label: "Home", active: pathname === "/community" },
+    { href: `/community/messages?tab=${unreadDms ? "private" : "public"}`, icon: MessageCircle, label: "Chats", active: chats, badge: unreadDms },
+    { href: "/community/events", icon: CalendarDays, label: "Events", active: pathname.startsWith("/community/events") },
+    ...(showTraining ? [{ href: "/community/library", icon: GraduationCap, label: "Training", active: pathname.startsWith("/community/library") }] : []),
+  ];
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 flex border-t border-[var(--cm-line)] bg-[var(--cm-surface)] pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.6rem)] z-40 mx-auto flex max-w-[560px] gap-1 rounded-full border border-[var(--cm-line)] bg-[var(--cm-surface)] p-1.5 shadow-[0_14px_34px_-14px_rgba(31,43,58,0.55)] lg:hidden"
     >
-      <Link href="/community" className={cn(tab, pathname === "/community" ? on : off)}>
-        <Home className="h-5 w-5" /> Home
-      </Link>
-      <button onClick={onSpaces} className={cn(tab, pathname.startsWith("/community/s/") ? on : off)}>
-        <Menu className="h-5 w-5" /> Channels
-      </button>
-      <Link href="/community/messages" className={cn(tab, "relative", pathname.startsWith("/community/messages") ? on : off)}>
-        <MessageCircle className="h-5 w-5" /> Messages
-        {!!unreadDms && <span className="absolute right-[26%] top-1 rounded-full bg-[#D4AF63] px-1 text-[10px] font-bold text-[#1F2B3A]">{unreadDms}</span>}
-      </Link>
-      <Link href="/community/events" className={cn(tab, pathname.startsWith("/community/events") ? on : off)}>
-        <CalendarDays className="h-5 w-5" /> Events
-      </Link>
-      <Link href="/community/profile" className={cn(tab, pathname.startsWith("/community/profile") ? on : off)}>
-        <Avatar name={profile?.display_name} url={profile?.avatar_url} size={20} className="ring-0" /> Me
-      </Link>
+      {tabs.map(({ href, icon: Icon, label, active, badge }) => (
+        <Link
+          key={label}
+          href={href}
+          aria-current={active ? "page" : undefined}
+          className={cn("relative flex flex-1 flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold transition", active ? "bg-[var(--cm-navy)] text-white" : "text-[var(--cm-muted)]")}
+        >
+          <Icon className="h-5 w-5" />
+          {label}
+          {!!badge && <CountDot n={badge} className="absolute right-[18%] top-0" />}
+        </Link>
+      ))}
     </nav>
   );
 }

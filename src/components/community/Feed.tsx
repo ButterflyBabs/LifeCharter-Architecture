@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Flag, MessageSquare, MoreHorizontal, Pin, Trash2, Pencil } from "lucide-react";
+import { Bookmark, Flag, Heart, MessageSquare, MoreHorizontal, Pin, Trash2, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCommunity, useProfiles } from "@/lib/community/context";
 import { timeAgo } from "@/lib/community/format";
@@ -122,15 +122,18 @@ export function ReactionBar({
   target,
   reactions,
   onChange,
+  like,
 }: {
   target: { post_id?: string; comment_id?: string };
   reactions: Reaction[];
   onChange: (next: Reaction[]) => void;
+  like?: boolean; // posts lead with a "Like" button (the ❤️ reaction)
 }) {
   const { supabase, userId } = useCommunity();
   const [picker, setPicker] = useState(false);
   const counts = REACTIONS.map((e) => ({ emoji: e, n: reactions.filter((r) => r.emoji === e).length, mine: reactions.find((r) => r.emoji === e && r.user_id === userId) }))
     .filter((x) => x.n > 0);
+  const liked = reactions.some((r) => r.emoji === "❤️" && r.user_id === userId);
 
   async function toggle(emoji: string) {
     void haptic();
@@ -150,6 +153,15 @@ export function ReactionBar({
 
   return (
     <div className="relative flex flex-wrap items-center gap-1.5">
+      {like && (
+        <button
+          onClick={() => toggle("❤️")}
+          aria-pressed={liked}
+          className={cn("mr-1 inline-flex items-center gap-1.5 text-[13.5px] font-semibold", liked ? "text-[var(--cm-gold-text)]" : "text-[var(--cm-muted-2)] hover:text-[var(--cm-ink)]")}
+        >
+          <Heart className={cn("h-4 w-4", liked && "fill-current")} /> Like
+        </button>
+      )}
       {counts.map((c) => (
         <button
           key={c.emoji}
@@ -204,7 +216,8 @@ export function PostCard({
   full?: boolean;
   tint?: string; // "r, g, b" — program posts get a soft wash in the Home feed
 }) {
-  const { supabase, userId, canModerate } = useCommunity();
+  const { supabase, userId, canModerate, savedIds, toggleSaved } = useCommunity();
+  const saved = savedIds.has(post.id);
   const authors = useProfiles([post.author_id]);
   const author = authors[post.author_id];
   const [menu, setMenu] = useState(false);
@@ -343,14 +356,26 @@ export function PostCard({
         {!post.attachments?.some((x) => x.type?.startsWith("video/")) && <LinkEmbed text={post.body} />}
       </div>
 
-      <footer className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--cm-line-soft)] pt-3">
-        <ReactionBar target={{ post_id: post.id }} reactions={reactions} onChange={onReactions} />
+      <footer className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--cm-line-soft)] pt-3">
+        <ReactionBar target={{ post_id: post.id }} reactions={reactions} onChange={onReactions} like />
         {!full && (
           <Link href={`/community/post/${post.id}`} className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--cm-muted-2)] hover:text-[var(--cm-ink)]">
             <MessageSquare className="h-4 w-4" />
-            {post.comment_count > 0 ? `${post.comment_count} ${post.comment_count === 1 ? "reply" : "replies"}` : "Reply"}
+            Reply{post.comment_count > 0 ? ` · ${post.comment_count}` : ""}
           </Link>
         )}
+        <button
+          onClick={() => {
+            void haptic();
+            void toggleSaved(post.id);
+          }}
+          aria-pressed={saved}
+          aria-label={saved ? "Remove from Saved" : "Save this post"}
+          title={saved ? "Saved" : "Save"}
+          className={cn("ml-auto rounded-lg p-1.5 transition hover:bg-black/5", saved ? "text-[var(--cm-gold-text)]" : "text-[var(--cm-muted)]")}
+        >
+          <Bookmark className={cn("h-[18px] w-[18px]", saved && "fill-current")} />
+        </button>
       </footer>
     </Card>
   );

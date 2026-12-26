@@ -1024,7 +1024,7 @@ export const KNOWLEDGE_BASE: KbEntry[] = [
     category: "Account & Settings",
     question: "What is The Collective and how do I get to it?",
     answer:
-      "The LifeCharter Collective is LifeCharter's community — channels and conversations, events, direct messages, an Alignment Journal, and resources. Open it from 'The Collective' in the left navigation. It has its own look and menu, and a 'Command Suite' button takes you back to the dashboard. It's a separate space from your business data — nothing from your Command Suite is shared with the community.",
+      "The LifeCharter Collective is LifeCharter's community — channels and conversations, events, direct messages, an Alignment Journal, and resources. Open it from 'The Collective' in the left navigation. On a phone, the bottom bar has Home, Chats (Public channels and Private messages), Events and Training, and the menu button at the top right holds the rest. Home shows member photos, a search box with shortcuts, and posts you can Like, Reply to or save with the bookmark. It has its own look and menu, and a 'Command Suite' button takes you back to the dashboard. It's a separate space from your business data — nothing from your Command Suite is shared with the community.",
     keywords: ["collective", "community", "lifecharter collective", "channels", "events", "journal", "members", "switch"],
   },
   {

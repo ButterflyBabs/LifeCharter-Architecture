@@ -50,7 +50,7 @@ export default function LibraryPage() {
   return (
     <div>
       <div className="flex items-start justify-between gap-3">
-        <Heading sub="Templates, worksheets, recordings and tools — one place, always current.">LifeCharter Library</Heading>
+        <Heading sub="The LifeCharter Library: guides, recordings, worksheets and tools, in one place.">Training</Heading>
         {canAdd && (
           <Button variant="gold" size="sm" onClick={() => setAdding(true)}>
             <Plus className="h-4 w-4" /> Add

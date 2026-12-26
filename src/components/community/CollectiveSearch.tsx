@@ -60,6 +60,11 @@ export function CollectiveSearch({ className }: { className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const term = q.trim();
 
+  // "Search" in the phone menu lands here.
+  useEffect(() => {
+    if (window.location.hash === "#search") document.getElementById("cm-search")?.focus();
+  }, []);
+
   // Debounced fetch; a newer keystroke cancels the older request.
   useEffect(() => {
     if (term.length < 2) {
@@ -132,7 +137,7 @@ export function CollectiveSearch({ className }: { className?: string }) {
               (e.target as HTMLInputElement).blur();
             }
           }}
-          placeholder="Search posts and replies"
+          placeholder="Search anything shared in the Collective…"
           className="w-full rounded-2xl border border-[var(--cm-line)] bg-[var(--cm-surface)] py-3 pl-10 pr-10 text-[15px] text-[var(--cm-ink)] shadow-[0_1px_2px_rgba(31,43,58,0.06),0_12px_28px_-16px_rgba(31,43,58,0.28)] outline-none transition placeholder:text-[var(--cm-faint)] focus:border-[#D4AF63] focus:ring-[3px] focus:ring-[#D4AF63]/20 [&::-webkit-search-cancel-button]:hidden"
         />
         {q && (

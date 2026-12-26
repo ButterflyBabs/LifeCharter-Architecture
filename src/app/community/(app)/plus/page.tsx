@@ -184,7 +184,7 @@ function Plus() {
                   onClick={() => setPlan(p)}
                   className={cn("rounded-full px-4 py-1.5 text-[13.5px] font-semibold transition", plan === p ? "bg-[var(--cm-surface)] text-[var(--cm-ink)] shadow" : "text-[var(--cm-muted-2)]")}
                 >
-                  {p === "monthly" ? "Monthly" : "Annual · 2 months free"}
+                  {p === "monthly" ? "Monthly" : "Annual · save 2 months"}
                 </button>
               ))}
             </div>
@@ -235,7 +235,7 @@ function Plus() {
           <strong>Moving up to Command Suite?</strong> Your last month of Plus is credited toward it.
         </p>
         <p>
-          <strong>Free membership stays free.</strong> Posting, conversations, messages, events and your journal are always included.
+          <strong>Your membership includes</strong> posting, conversations, messages, events and your journal.
         </p>
       </Card>
       )}

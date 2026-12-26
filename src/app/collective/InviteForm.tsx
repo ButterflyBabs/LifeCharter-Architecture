@@ -71,7 +71,7 @@ export function InviteForm({ source, dark = false }: { source: string; dark?: bo
         disabled={busy}
         className="mt-2.5 w-full rounded-xl bg-gradient-to-br from-[#E9D7A9] via-[#D4AF63] to-[#B8923F] py-4 text-[15.5px] font-semibold tracking-[0.02em] text-[#1F2B3A] shadow-[0_14px_30px_-14px_rgba(184,146,63,0.95)] transition hover:brightness-105 disabled:opacity-70"
       >
-        {busy ? "Sending your invitation…" : "Request your free invitation"}
+        {busy ? "Sending your invitation…" : "Request your invitation"}
       </button>
       {error && (
         <p role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13.5px] text-red-700">
@@ -79,7 +79,7 @@ export function InviteForm({ source, dark = false }: { source: string; dark?: bo
         </p>
       )}
       <p className={`mt-2.5 text-[12.5px] leading-relaxed ${dark ? "text-[#F3EEE4]/70" : "text-[#7F8894]"}`}>
-        Free to join. Your invitation arrives by email in under a minute. Already have a code?{" "}
+        Your invitation arrives by email in under a minute. Already have a code?{" "}
         <Link href="/join/collective" className={`font-semibold underline underline-offset-2 ${dark ? "text-[#E9D7A9]" : "text-[#A8873F]"}`}>
           Join here
         </Link>
