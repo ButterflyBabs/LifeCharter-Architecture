@@ -126,18 +126,25 @@ export default function EventsPage() {
   const replays = useReplays(view === "calendar" ? null : sessions, reloadKey);
   const after = useEventAfterData(view === "past" ? sessions : null);
 
-  const load = useCallback(async () => {
-    if (view === "calendar") return;
-    if (view === "upcoming") return setSessions(await upcomingEvents(supabase, { limit: 60 }));
+  const load = useCallback(async (): Promise<Session[] | null> => {
+    if (view === "calendar") return null;
+    if (view === "upcoming") return upcomingEvents(supabase, { limit: 60 });
     // Past: sessions from the last 18 months, newest first.
     const now = new Date();
     const past = await sessionsBetween(supabase, new Date(now.getTime() - 540 * 86_400_000), new Date(now.getTime() - 2 * 3600_000));
-    setSessions(past.filter((s) => s.end.getTime() < now.getTime()).reverse().slice(0, 60));
+    return past.filter((s) => s.end.getTime() < now.getTime()).reverse().slice(0, 60);
   }, [supabase, view]);
 
+  // A slower answer for a tab that was left must not replace the one showing.
   useEffect(() => {
+    let current = true;
     setSessions(null);
-    void load();
+    void load().then((list) => {
+      if (current && list) setSessions(list);
+    });
+    return () => {
+      current = false;
+    };
   }, [load, reloadKey]);
 
   useEffect(() => {
