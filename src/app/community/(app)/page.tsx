@@ -80,7 +80,7 @@ function CommunityHome() {
       ]);
       setAnchor((a.data as Post) ?? null);
       setNextSession(e[0] ?? null);
-      setCards(((disc.data as DiscoverCard[]) ?? []).filter((c) => c.placement !== "partners" && (!c.space_id || !memberSpaceIds.includes(c.space_id))));
+      setCards(((disc.data as DiscoverCard[]) ?? []).filter((c) => !c.space_id || !memberSpaceIds.includes(c.space_id)));
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase, userId, channels.length, memberships.length, viewAs]);

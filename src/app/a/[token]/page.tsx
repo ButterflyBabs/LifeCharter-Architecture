@@ -44,7 +44,7 @@ export default async function AffiliatePortal({ params, searchParams }: { params
         <section className="rounded-2xl border border-[#EADFCF] bg-white p-5">
           <p className="text-sm font-semibold text-[#1F3A3D]">Your link</p>
           <CopyLink link={link} />
-          <p className="mt-2 text-xs text-[#7a8a99]">Share it anywhere. Anyone who signs up or books within 60 days of clicking is credited to you.</p>
+          <p className="mt-2 text-xs text-[#7a8a99]">Share it anywhere. Anyone who signs up or books within 365 days of clicking is credited to you.</p>
         </section>
 
         <section className="rounded-2xl border border-[#EADFCF] bg-white p-5 space-y-4">

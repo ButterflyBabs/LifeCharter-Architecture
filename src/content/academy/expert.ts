@@ -348,7 +348,7 @@ export const EXPERT: Lesson[] = [
       },
       {
         heading: "A separate space",
-        text: "The Collective lives at collective.lccommandsuite.com, with its own look, its own menu and its own sign-in. The first time, sign in with your usual email and password. Nothing from your Command Suite is shared with the community. The Command Suite button in the Collective's menu takes you back to your Suite.",
+        text: "The Collective lives at collective.lccommandsuite.com, with its own look, its own menu and its own sign-in. Partners, in the row across the top, shows each member their own affiliate links to copy. The first time, sign in with your usual email and password. Nothing from your Command Suite is shared with the community. The Command Suite button in the Collective's menu takes you back to your Suite.",
         steps: [
           "Press The Collective in the left menu, under Daily Operations. It opens at collective.lccommandsuite.com.",
           "Sign in with your usual email and password the first time.",

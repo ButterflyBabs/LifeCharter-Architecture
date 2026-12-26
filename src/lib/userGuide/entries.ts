@@ -2759,7 +2759,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     ],
     "health": "This does not change your scores. It gives you community, live support and people who understand what you are building.",
     "tips": [
-      "Main Group is your Home. Live opens replays of live sessions, Partners shows partner offers, and Support sends a private message to the LifeCharter team.",
+      "Main Group is your Home. Live opens replays of live sessions, Partners shows your own affiliate links to copy, with a button to your affiliate page and one that emails you your private report link. Support sends a private message to the LifeCharter team.",
       "On a computer, your channels are down the left side. On a phone, the bottom bar has Main Group, Live Chats, Events and Training, and the menu button at the top right holds Search, Dark and Light, your profile and Sign out.",
       "Above your feed, choose All, General, Updates, Wins or My programs. Lives opens the replays and Saved opens the posts you bookmarked.",
       "Hide What you missed with its X when you do not need it.",

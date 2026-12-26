@@ -34,7 +34,7 @@ export default function AdminPage() {
   // Report notifications link to ?tab=reports.
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "reports" || t === "requests" || t === "members" || t === "engagement" || t === "purchases" || t === "discover") setTab(t);
+    if (t === "reports" || t === "requests" || t === "members" || t === "engagement" || t === "purchases") setTab(t);
   }, []);
   if (loading) return <PageLoading />;
   if (!isAdmin) {
@@ -57,7 +57,7 @@ export default function AdminPage() {
             ["requests", "Invitation requests"],
             ["welcome", "Welcome message"],
             ["spaces", "Channels & pathways"],
-            ["discover", "Explore & Partners cards"],
+            ["discover", "Explore cards"],
             ["members", "Members"],
           ] as [Tab, string][]
         ).map(([t, label]) => (
@@ -561,7 +561,7 @@ function Discover() {
   return (
     <div className="space-y-3">
       <p className="text-[14px] text-[var(--cm-muted-2)]">
-        Each card shows either under &ldquo;Explore LifeCharter&rdquo; on members&rsquo; home screens or on the Partners page. On Home, a card tied to a channel is hidden from people already in it.
+        These appear under &ldquo;Explore LifeCharter&rdquo; on members&rsquo; home screens. A card tied to a channel is hidden from people already in it.
         For the link, use a web address — or type <code className="rounded bg-[var(--cm-fill-2)] px-1">dm:</code> followed by a note (e.g. <code className="rounded bg-[var(--cm-fill-2)] px-1">dm:Hi AmiLynne, I&apos;d like to hear about…</code>) to open a private message to you with that note ready to send.
       </p>
       {rows.map((c) => (
@@ -577,13 +577,6 @@ function Discover() {
               ))}
             </select>
           </div>
-          <label className="flex items-center gap-2 text-[13.5px]">
-            Show on
-            <select value={c.placement} onChange={(e) => update(c.id, { placement: e.target.value as DiscoverCard["placement"] })} className="rounded-xl border border-[var(--cm-line-strong)] bg-[var(--cm-surface)] px-3 py-1.5 text-[14px]">
-              <option value="home">Home (Explore LifeCharter)</option>
-              <option value="partners">Partners page</option>
-            </select>
-          </label>
           <Input value={c.blurb ?? ""} onChange={(e) => update(c.id, { blurb: e.target.value || null })} placeholder="Short description" />
           <Input value={c.teaser ?? ""} onChange={(e) => update(c.id, { teaser: e.target.value || null })} placeholder="A glimpse from inside (optional)" />
           <div className="grid gap-2 sm:grid-cols-[1fr_160px]">
