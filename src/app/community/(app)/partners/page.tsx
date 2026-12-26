@@ -73,14 +73,19 @@ export default function PartnersPage() {
       {list === null ? (
         <PageLoading />
       ) : list.length === 0 ? (
-        !error && (
+        !error &&
+        (isAdmin ? (
+          <Card className="p-4 text-[14.5px] text-[var(--cm-muted-2)]">
+            Each member sees their own affiliate links here. You run the program, so manage everyone&rsquo;s links with the button above.
+          </Card>
+        ) : (
           <EmptyState icon="🤝" title="You don't have an affiliate page yet">
             <Link href="/community/support" className="font-semibold text-[var(--cm-gold-text)] underline underline-offset-2">
               Send us a message
             </Link>{" "}
             and we will help.
           </EmptyState>
-        )
+        ))
       ) : (
         <>
           <div className="flex flex-wrap gap-2">
