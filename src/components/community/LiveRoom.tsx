@@ -3,10 +3,12 @@
 // The live room on the Live page: watch and comment while the host is on air,
 // and watch earlier broadcasts.
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Flag, PlayCircle, Trash2 } from "lucide-react";
+import { Check, Copy, Flag, PlayCircle, Radio, Trash2 } from "lucide-react";
 import { useCommunity } from "@/lib/community/context";
 import { playerUrl, type LiveSession, type LiveState } from "@/lib/community/live";
 import { COLLECTIVE_BASE_URL } from "@/lib/collective";
+import { GO_LIVE_EVENT } from "./GoLive";
+import { LiveVideo, ReplayVideo } from "./LivePlayers";
 import { ReportDialog, type ReportTarget } from "./ReportDialog";
 import { Avatar, Button, Card, ErrorNote, Input, Label } from "./ui";
 
@@ -51,12 +53,13 @@ export function LiveRoom() {
   const { state, refresh } = useLiveState(12_000);
   const [past, setPast] = useState<LiveSession[]>([]);
   const [open, setOpen] = useState<string | null>(null);
+  const [watchHere, setWatchHere] = useState(false);
   const onAir = state?.live ? state.session : null;
 
   const loadPast = useCallback(async () => {
     const { data } = await supabase
       .from("cm_live_sessions")
-      .select("id, video_uid, player_host, title, started_at, ended_at")
+      .select("id, kind, video_uid, player_host, title, started_at, ended_at")
       .eq("hidden", false)
       .not("ended_at", "is", null)
       .order("started_at", { ascending: false })
@@ -68,13 +71,22 @@ export function LiveRoom() {
   }, [loadPast, onAir?.id]);
 
   async function remove(s: LiveSession) {
-    if (!window.confirm(`Remove the replay "${s.title}" from the Collective?`)) return;
+    const own = s.kind === "browser";
+    if (!window.confirm(own ? `Delete the replay "${s.title}" for good? It can't be brought back.` : `Remove the replay "${s.title}" from the Collective?`)) return;
+    if (own) {
+      // Its recordings are ours, so deleting them frees the space.
+      const { data } = await supabase.from("cm_live_parts").select("path").eq("session_id", s.id);
+      const paths = ((data as { path: string }[]) ?? []).map((p) => p.path);
+      if (paths.length) await supabase.storage.from("live-replays").remove(paths);
+      await supabase.from("cm_live_parts").delete().eq("session_id", s.id);
+    }
     await supabase.from("cm_live_sessions").update({ hidden: true }).eq("id", s.id);
     void loadPast();
   }
 
   return (
     <div className="mb-5 space-y-4">
+      {isAdmin && <GoLiveBar />}
       {isAdmin && <Setup configured={state?.configured} onSaved={refresh} />}
       {onAir && (
         <Card className="space-y-3 p-4">
@@ -82,7 +94,18 @@ export function LiveRoom() {
             <span className="rounded-full bg-[#B3261E] px-2.5 py-0.5 text-[12px] font-bold text-white">● LIVE NOW</span>
             <span className="font-editorial text-[21px] font-semibold text-[var(--cm-ink)]">{onAir.title}</span>
           </p>
-          <Player host={onAir.player_host} id={onAir.video_uid} title={onAir.title} />
+          {onAir.kind === "browser" ? (
+            // The host watches herself on the Go live screen, not here.
+            !isAdmin || watchHere ? (
+              state?.play && <LiveVideo url={state.play} title={onAir.title} />
+            ) : (
+              <Button size="sm" variant="outline" onClick={() => setWatchHere(true)}>
+                <PlayCircle className="h-4 w-4" /> Watch as a member sees it
+              </Button>
+            )
+          ) : (
+            <Player host={onAir.player_host} id={onAir.video_uid!} title={onAir.title} />
+          )}
           <Comments sessionId={onAir.id} />
         </Card>
       )}
@@ -109,7 +132,7 @@ export function LiveRoom() {
               </div>
               {open === s.id && (
                 <>
-                  <Player host={s.player_host} id={s.video_uid} title={s.title} />
+                  {s.kind === "browser" ? <ReplayVideo sessionId={s.id} title={s.title} /> : <Player host={s.player_host} id={s.video_uid!} title={s.title} />}
                   <Comments sessionId={s.id} />
                 </>
               )}
@@ -129,7 +152,7 @@ interface Comment {
   cm_profiles: { display_name: string | null; avatar_url: string | null } | null;
 }
 
-function Comments({ sessionId }: { sessionId: string }) {
+export function Comments({ sessionId }: { sessionId: string }) {
   const { supabase, userId, isAdmin, blockedIds } = useCommunity();
   const [list, setList] = useState<Comment[]>([]);
   const [body, setBody] = useState("");
@@ -149,8 +172,9 @@ function Comments({ sessionId }: { sessionId: string }) {
 
   useEffect(() => {
     void load();
+    // Its own channel name: the same comments can be open twice (Live page and Go live screen).
     const ch = supabase
-      .channel(`cm-live-${sessionId}`)
+      .channel(`cm-live-${sessionId}-${Math.random().toString(36).slice(2, 8)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "cm_live_comments" }, () => void load())
       .subscribe();
     const timer = setInterval(() => void load(), 15_000);
@@ -222,11 +246,38 @@ function Comments({ sessionId }: { sessionId: string }) {
   );
 }
 
+// Admins only: the one button that starts a broadcast from here.
+function GoLiveBar() {
+  const [ready, setReady] = useState<boolean | null>(null);
+  const check = useCallback(() => {
+    void fetch("/api/community/live/studio", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { ready?: boolean } | null) => setReady(Boolean(d?.ready)))
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    check();
+    window.addEventListener(SETUP_SAVED, check);
+    return () => window.removeEventListener(SETUP_SAVED, check);
+  }, [check]);
+  return (
+    <div className="space-y-1">
+      <Button variant="gold" disabled={!ready} onClick={() => window.dispatchEvent(new Event(GO_LIVE_EVENT))} className="w-full justify-center py-3 text-[17px]">
+        <Radio className="h-5 w-5" /> Go live
+      </Button>
+      {ready === false && <p className="text-[13px] text-[var(--cm-muted)]">To switch this on, add the go-live link under Set up.</p>}
+    </div>
+  );
+}
+
+const SETUP_SAVED = "cm:live-setup-saved";
+
 // Admins only: connect Cloudflare once, name the next broadcast.
 function Setup({ configured, onSaved }: { configured: boolean | undefined; onSaved: () => void }) {
   const { supabase } = useCommunity();
   const [show, setShow] = useState(false);
   const [link, setLink] = useState("");
+  const [liveLink, setLiveLink] = useState("");
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -249,11 +300,19 @@ function Setup({ configured, onSaved }: { configured: boolean | undefined; onSav
     setError(null);
     setNote(null);
     const r = await fetch("/api/community/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ link: link || undefined, title }) });
-    const d = await r.json().catch(() => ({}));
+    let d = await r.json().catch(() => ({}));
+    let ok = r.ok;
+    if (ok && liveLink.trim()) {
+      const g = await fetch("/api/community/live/studio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "link", link: liveLink }) });
+      d = await g.json().catch(() => ({}));
+      ok = g.ok;
+    }
     setBusy(false);
-    if (!r.ok) return setError(d.error || "We couldn't save that. Please try again.");
-    setNote(link ? "Connected." : "Saved.");
+    if (!ok) return setError(d.error || "We couldn't save that. Please try again.");
+    setNote(liveLink ? "Saved. Go live is ready." : link ? "Connected." : "Saved.");
     setLink("");
+    setLiveLink("");
+    window.dispatchEvent(new Event(SETUP_SAVED));
     onSaved();
   }
 
@@ -278,13 +337,17 @@ function Setup({ configured, onSaved }: { configured: boolean | undefined; onSav
             <Label>{configured ? "New player link (only if it changed)" : "Player link from Cloudflare"}</Label>
             <Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Paste the Embed code or HLS Manifest URL" />
           </div>
+          <div>
+            <Label>Go-live link from Cloudflare (WebRTC WHIP URL)</Label>
+            <Input type="password" autoComplete="new-password" data-lpignore="true" value={liveLink} onChange={(e) => setLiveLink(e.target.value)} placeholder="Paste once. It stays private." />
+          </div>
           <Button variant="gold" size="sm" onClick={save} disabled={busy}>
             {busy ? "Saving…" : "Save"}
           </Button>
           {note && <p className="text-[13.5px] text-[var(--cm-ink)]">{note}</p>}
           <ErrorNote>{error}</ErrorNote>
           <div className="text-[13px] text-[var(--cm-muted)]">
-            In Zoom, the &ldquo;live streaming page URL&rdquo; is:
+            Using Zoom instead? Its &ldquo;live streaming page URL&rdquo; is:
             <span className="mt-1 flex flex-wrap items-center gap-2">
               <span className="break-all">{page}</span>
               <Button

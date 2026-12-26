@@ -6,6 +6,7 @@
 // bottom bar; their channels live under Live Chats > Public.
 import { PushMovedNotice } from "./PushMovedNotice";
 import { useLiveState } from "./LiveRoom";
+import { GO_LIVE_EVENT, GoLiveStudio } from "./GoLive";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -36,6 +37,13 @@ function Frame({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [drawer, setDrawer] = useState(false);
+  // The go-live screen lives in the frame, so changing pages never ends a broadcast.
+  const [studio, setStudio] = useState(false);
+  useEffect(() => {
+    const open = () => setStudio(true);
+    window.addEventListener(GO_LIVE_EVENT, open);
+    return () => window.removeEventListener(GO_LIVE_EVENT, open);
+  }, []);
   const { dark } = useThemePref();
   // Paint the page behind the app too (overscroll, phone status bar area).
   useEffect(() => {
@@ -81,6 +89,7 @@ function Frame({ children }: { children: ReactNode }) {
           <SuiteRedirectNotice />
           <PushMovedNotice />
           {children}
+          {studio && isAdmin && <GoLiveStudio onClose={() => setStudio(false)} />}
         </div>
       </main>
 
