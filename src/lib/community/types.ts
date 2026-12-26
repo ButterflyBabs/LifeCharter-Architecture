@@ -186,6 +186,7 @@ export interface Resource {
 }
 
 export interface DiscoverCard {
+  placement: "home" | "partners";
   id: string;
   space_id: string | null;
   title: string;

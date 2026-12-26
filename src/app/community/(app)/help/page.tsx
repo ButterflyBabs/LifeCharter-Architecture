@@ -1,6 +1,6 @@
 "use client";
 
-// Help & FAQ — searchable questions grouped by topic. Super admins edit the
+// Help & Q&A — searchable questions grouped by topic. Super admins edit the
 // questions right here (pencil on each, "Add question" at the top).
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -63,7 +63,7 @@ export default function HelpPage() {
   return (
     <div>
       <div className="flex items-start justify-between gap-3">
-        <Heading sub="Answers to common questions about the Collective.">Help &amp; FAQ</Heading>
+        <Heading sub="Answers to common questions about the Collective.">Help &amp; Q&amp;A</Heading>
         {isAdmin && (
           <Button variant="gold" size="sm" onClick={() => setEditing({ category: categories[0]?.name ?? "Getting started", published: true, sort_order: 100 })}>
             <Plus className="h-4 w-4" /> Add question

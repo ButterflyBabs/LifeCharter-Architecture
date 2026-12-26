@@ -2755,11 +2755,12 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       "If you are new, follow Four small steps to settle in, then press the I'm settled button to hide them.",
       "Tap a face at the top to see that member. Under the search box are your shortcuts: This week's Anchor, your intention, your next session and Share a win.",
       "Press Share something to post, and choose where under Post to.",
-      "Use the Collective's own menu for Chats, Events, Training, My Journal, Saved, Members, Notifications and Help & FAQ."
+      "Use the row across the top: Main Group, Live Chats, Events, Training, My Journal, Saved, Notifications, Members, Partners, Live, Support, Help & Q&A and Collective Plus."
     ],
     "health": "This does not change your scores. It gives you community, live support and people who understand what you are building.",
     "tips": [
-      "On a phone, the bottom bar has Home, Chats, Events and Training. Your photo is at the top left, and the menu button at the top right holds everything else, including Dark and Light.",
+      "Main Group is your Home. Live opens replays of live sessions, Partners shows partner offers, and Support sends a private message to the LifeCharter team.",
+      "On a computer, your channels are down the left side. On a phone, the bottom bar has Main Group, Live Chats, Events and Training, and the menu button at the top right holds Search, Dark and Light, your profile and Sign out.",
       "Above your feed, choose All, General, Updates, Wins or My programs. Lives opens the replays and Saved opens the posts you bookmarked.",
       "Hide What you missed with its X when you do not need it.",
       "The Command Suite button in the Collective's menu takes you back to your Suite."
@@ -2816,7 +2817,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       },
       {
         "id": "collective-help-and-faq",
-        "title": "Help & FAQ",
+        "title": "Help & Q&A",
         "body": "Answers to common questions about the Collective, with a search box. Press Message an admin to send a private message if you still need help.",
         "keywords": [
           "help",
@@ -2881,7 +2882,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       "On a session, press Going or Maybe. Going on a series covers every session.",
       "Press Add to calendar, or Add series to calendar for a repeating event.",
       "When it is time, press Join link. It changes to Join now 30 minutes before the start.",
-      "To catch up, open Replays and press Watch the replay."
+      "To catch up, open Replays, or press Live in the top row, and press Watch the replay."
     ],
     "health": "This does not change your scores. It gives you live coaching, learning and connection each week.",
     "tips": [
@@ -3329,13 +3330,13 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "id": "collective-channels-and-posts",
     "name": "Collective channels and posts",
     "area": "Daily Operations",
-    "where": "Daily Operations > The Collective > Chats > Public, or the channels in the Collective's menu",
+    "where": "Daily Operations > The Collective > Live Chats > Public, or the channels in the Collective's menu",
     "href": "/community/s/commons",
     "what": "Channels are the areas of the Collective, such as Community and any program you belong to. Each channel holds conversations on one topic, where members post, reply and react.",
     "ai": "Has an AI button",
     "aiNote": "Help me say this rewrites your draft Warmer, Clearer or Shorter in your own voice. Catch me up summarizes a post with six or more replies. Both use your own AI key, or Mariposa on your Collective Plus allowance. Nothing posts for you. You review it and press Post or Reply yourself.",
     "steps": [
-      "Open a channel from the Collective's menu. On a phone, press Chats in the bottom bar, then Public.",
+      "Open a channel from the Collective's menu. On a phone, press Live Chats, then Public.",
       "Press a conversation in the channel to read it.",
       "Press the box at the top, write your post, and type @ to tag someone.",
       "Press Photo / video to add a file, then press Post.",
@@ -3389,7 +3390,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       {
         "id": "spaces-and-channels",
         "title": "Channels",
-        "body": "Your menu lists Community, Your Channels and Start Here, and on a phone Chats > Public lists them all. A channel page shows its conversations, upcoming events and members. Public channels can be read before you join. Private ones show only once you belong to them.",
+        "body": "Your menu lists Community, Your Channels and Start Here, and Live Chats > Public lists them all. A channel page shows its conversations, upcoming events and members. Public channels can be read before you join. Private ones show only once you belong to them.",
         "keywords": [
           "channels",
           "spaces",
@@ -3419,13 +3420,13 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "id": "collective-messages",
     "name": "Collective messages",
     "area": "Daily Operations",
-    "where": "Daily Operations > The Collective > Chats > Private",
+    "where": "Daily Operations > The Collective > Live Chats > Private",
     "href": "/community/messages",
     "what": "Private conversations with fellow members, one-on-one or in a small group.",
     "ai": "Has an AI button",
     "aiNote": "Help me say this appears above the box once you have written a little. It rewrites your draft Warmer, Clearer or Shorter in your own voice, using your own AI key or Mariposa on your Collective Plus allowance. It never sends for you. Private messages are not scanned by the Collective's safety check.",
     "steps": [
-      "Open Chats from the Collective's menu, or from the bottom bar on a phone, and choose Private.",
+      "Press Live Chats in the top row and choose Private.",
       "Press Message and choose one person, or two or more for a group.",
       "For a group, add a Group name if you like.",
       "Press the button at the bottom to start the conversation.",
@@ -3435,7 +3436,7 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
     "tips": [
       "You can also press Message on any member's profile.",
       "Press the image button beside the box to add a photo or video.",
-      "New messages show as a count on Chats, not in your Notifications list."
+      "New messages show as a count on Live Chats, not in your Notifications list."
     ],
     "questions": [
       {

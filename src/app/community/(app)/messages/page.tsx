@@ -102,7 +102,7 @@ function Chats() {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h1 className="mr-1 font-editorial text-[28px] font-semibold text-[var(--cm-ink)]">Chats</h1>
+        <h1 className="mr-1 font-editorial text-[28px] font-semibold text-[var(--cm-ink)]">Live Chats</h1>
         {([["public", "Public"], ["private", "Private"]] as const).map(([t, name]) => (
           <button
             key={t}

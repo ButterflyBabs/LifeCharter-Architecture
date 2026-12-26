@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarPlus, CalendarX, ChevronLeft, ChevronRight, Film, Paperclip, Pencil, PlayCircle, Plus, Repeat, Trash2, Video, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -111,8 +112,9 @@ export default function EventsPage() {
   const { supabase, spaces, isAdmin, canModerate } = useCommunity();
   // "Lives" on Home links straight to the replays.
   const [view, setView] = useState<View>("upcoming");
+  const live = usePathname() === "/community/live";
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("view") === "past") setView("past");
+    if (window.location.pathname === "/community/live" || new URLSearchParams(window.location.search).get("view") === "past") setView("past");
   }, []);
   const [sessions, setSessions] = useState<Session[] | null>(null);
   const [editing, setEditing] = useState<Partial<CommunityEvent> | null>(null);
@@ -147,7 +149,7 @@ export default function EventsPage() {
   return (
     <div>
       <div className="flex items-start justify-between gap-3">
-        <Heading sub="Alignment Anchors, office hours, workshops and more, shown in your time zone.">Events</Heading>
+        <Heading sub={live ? "Replays of live sessions." : "Alignment Anchors, office hours, workshops and more, shown in your time zone."}>{live ? "Live" : "Events"}</Heading>
         {canCreate && (
           <Button variant="gold" size="sm" onClick={() => setEditing({ kind: "session", space_ids: [] })}>
             <Plus className="h-4 w-4" /> New event

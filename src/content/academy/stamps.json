@@ -268,11 +268,11 @@
     "reviewed": "2026-11-02"
   },
   "e-collective": {
-    "hash": "eaccc1ef5a13f5b0",
+    "hash": "ac40eceed72443f3",
     "reviewed": "2026-12-26"
   },
   "e-people": {
-    "hash": "ffbefb39fa0f2445",
+    "hash": "4bcde11164f3564a",
     "reviewed": "2026-12-26"
   },
   "e-journal": {
@@ -312,7 +312,7 @@
     "reviewed": "2026-11-02"
   },
   "es-questions": {
-    "hash": "8639f96640d5ce0f",
+    "hash": "05bdad7e22dd5cbe",
     "reviewed": "2026-12-26"
   },
   "es-canada": {
@@ -324,7 +324,7 @@
     "reviewed": "2026-11-02"
   },
   "e-final": {
-    "hash": "2d22eb5843f90054",
+    "hash": "fe8dfcb1894eeb51",
     "reviewed": "2026-12-26"
   }
 }

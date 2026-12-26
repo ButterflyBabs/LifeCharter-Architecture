@@ -1,16 +1,15 @@
 "use client";
 
-// App frame for The LifeCharter Collective. Desktop: navy sidebar with the
-// member's own spaces (never locked rooms). Mobile: a top bar (your photo and
-// name, events, journal, alerts, menu), a floating bottom bar (Home, Chats,
-// Events, Training) and a slide-in menu. Channels on a phone live under
-// Chats > Public.
+// App frame for The LifeCharter Collective. Every screen has the row of pages
+// across the top. Desktop adds a navy sidebar with the member's own channels
+// (never locked rooms). Phones add a name bar with a slide-in menu and a
+// bottom bar; their channels live under Live Chats > Public.
 import { PushMovedNotice } from "./PushMovedNotice";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, Bookmark, CalendarDays, ChevronDown, Contrast, GraduationCap, HelpCircle, Home, NotebookPen, Search, Sparkles, LogOut, Menu, MessageCircle, MessagesSquare, Settings2, Shield, Users, X, ArrowLeftRight } from "lucide-react";
+import { Bell, Bookmark, CalendarDays, ChevronDown, Contrast, GraduationCap, HelpCircle, Home, NotebookPen, Search, Sparkles, LogOut, Menu, MessageCircle, Settings2, Shield, Users, X, ArrowLeftRight, Handshake, LifeBuoy, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SUITE_HOST } from "@/lib/collective";
 import { CommunityProvider, useCommunity } from "@/lib/community/context";
@@ -75,7 +74,8 @@ function Frame({ children }: { children: ReactNode }) {
 
       <MobileTopBar onMenu={() => setDrawer(true)} />
 
-      <main className="pb-28 lg:ml-[272px] lg:pb-10">
+      <main className="pb-28 sm:pb-10 lg:ml-[272px]">
+        <TopNav />
         <div className="mx-auto w-full max-w-[860px] px-4 pt-4 sm:px-6 lg:pt-8">
           <SuiteRedirectNotice />
           <PushMovedNotice />
@@ -172,10 +172,9 @@ function useMenuData() {
 }
 
 function Sidebar() {
-  const { spaces, channelsFor, isMember, isAdmin, profile, memberships, unreadDms, unreadNotifications, isPlus } = useCommunity();
+  const { spaces, channelsFor, isMember, isAdmin, profile, memberships } = useCommunity();
   const pathname = usePathname() || "";
-  const native = useIsNativeApp();
-  const { apps, showTraining } = useMenuData();
+  const { apps } = useMenuData();
   const signOut = useSignOut();
   const [viewAs, setViewAs] = useViewAs();
   const { collapsed, toggle } = useCollapsedChannels();
@@ -184,8 +183,6 @@ function Sidebar() {
   // Only channels this person belongs to — plus public ones — ever appear
   // here. A super admin belongs to everything, so "member view" hides the
   // channels they were only added to as an admin.
-  // Channel admins/moderators (not Collective admins) get a "Channel admin" page for their own channels.
-  const runsAChannel = memberships.some((m) => m.role === "admin" || m.role === "moderator");
   const adminOnly = new Set(memberships.filter((m) => m.joined_via === "admin").map((m) => m.space_id));
   const visible = spaces.filter((s) => {
     if (s.visibility === "public" || s.is_default) return true;
@@ -217,37 +214,6 @@ function Sidebar() {
           </span>
         </Link>
       </div>
-
-      {(() => {
-        const items = [
-          { href: "/community", icon: Home, label: "Home", active: pathname === "/community" },
-          { href: "/community/messages", icon: MessageCircle, label: "Chats", active: pathname.startsWith("/community/messages"), badge: unreadDms },
-          { href: "/community/events", icon: CalendarDays, label: "Events", active: pathname.startsWith("/community/events") },
-          ...(showTraining ? [{ href: "/community/library", icon: GraduationCap, label: "Training", active: pathname.startsWith("/community/library") }] : []),
-          { href: "/community/notifications", icon: Bell, label: "Notifications", active: pathname.startsWith("/community/notifications"), badge: unreadNotifications },
-          { href: "/community/journal", icon: NotebookPen, label: "My Journal", active: pathname.startsWith("/community/journal") },
-          { href: "/community/saved", icon: Bookmark, label: "Saved", active: pathname.startsWith("/community/saved") },
-          { href: "/community/members", icon: Users, label: "Members", active: pathname.startsWith("/community/members") },
-          ...(!native || isPlus ? [{ href: "/community/plus", icon: Sparkles, label: isPlus ? "My Plus" : "Collective Plus", active: pathname.startsWith("/community/plus") }] : []),
-          { href: "/community/help", icon: HelpCircle, label: "Help & FAQ", active: pathname.startsWith("/community/help") },
-          ...(isAdmin || runsAChannel
-            ? [{ href: "/community/admin", icon: Shield, label: isAdmin ? "Admin" : "Channel admin", active: pathname.startsWith("/community/admin") }]
-            : []),
-        ];
-        const folded = isCollapsed("section:menu");
-        // A folded menu keeps the page you're on — and anything with unread items — in view.
-        const shown = folded ? items.filter((i) => i.active || ("badge" in i && i.badge)) : items;
-        return (
-          <div className="px-3">
-            <FoldHeading label="Menu" collapsed={folded} onToggle={() => toggle("section:menu", folded, defaultCollapsed)} />
-            <div className="space-y-0.5">
-              {shown.map((i) => (
-                <NavItem key={i.href} href={i.href} icon={i.icon} label={i.label} active={i.active} badge={"badge" in i ? i.badge : undefined} />
-              ))}
-            </div>
-          </div>
-        );
-      })()}
 
       {(settled ? (["community"] as SpaceSection[]) : (["start", "community"] as SpaceSection[])).map((sec) =>
         bySection(sec).map((space) => (
@@ -442,18 +408,15 @@ function NavItem({ href, icon: Icon, label, active, badge }: { href: string; ico
   );
 }
 
-// The phone menu: a panel from the right with everything that isn't on the
-// bottom bar.
+// The phone menu: a panel from the right for what isn't in the top row.
 function MenuDrawer({ onClose }: { onClose: () => void }) {
-  const { profile, isAdmin, memberships, isPlus, unreadNotifications } = useCommunity();
+  const { profile, isAdmin } = useCommunity();
   const router = useRouter();
   const pathname = usePathname() || "";
-  const native = useIsNativeApp();
   const { apps } = useMenuData();
   const signOut = useSignOut();
   const [viewAs, setViewAs] = useViewAs();
   const { dark, setPref } = useThemePref();
-  const runsAChannel = memberships.some((m) => m.role === "admin" || m.role === "moderator");
 
   const search = () => {
     onClose();
@@ -485,20 +448,8 @@ function MenuDrawer({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <MenuGroup label="Go to">
+        <MenuGroup label="Menu">
           <MenuRow icon={Search} label="Search" onClick={search} />
-        </MenuGroup>
-        <MenuGroup label="People & channels">
-          <MenuRow icon={MessagesSquare} label="Channels" href="/community/messages?tab=public" />
-          <MenuRow icon={Users} label="Members" href="/community/members" />
-        </MenuGroup>
-        <MenuGroup label="You">
-          <MenuRow icon={Bookmark} label="Saved" href="/community/saved" />
-          <MenuRow icon={NotebookPen} label="My Journal" href="/community/journal" />
-          {(!native || isPlus) && <MenuRow icon={Sparkles} label={isPlus ? "My Plus" : "Collective Plus"} href="/community/plus" />}
-        </MenuGroup>
-        <MenuGroup label="Settings">
-          <MenuRow icon={Bell} label="Notifications" href="/community/notifications" badge={unreadNotifications} />
           <div className="flex items-center gap-3 px-4 py-2.5 text-[14.5px] text-[var(--cm-ink)]">
             <Contrast className="h-[18px] w-[18px] text-[var(--cm-muted)]" />
             <span className="flex-1">Appearance</span>
@@ -516,8 +467,6 @@ function MenuDrawer({ onClose }: { onClose: () => void }) {
             </span>
           </div>
           <MenuRow icon={Settings2} label="Profile & settings" href="/community/profile" />
-          <MenuRow icon={HelpCircle} label="Help & FAQ" href="/community/help" />
-          {(isAdmin || runsAChannel) && <MenuRow icon={Shield} label={isAdmin ? "Admin" : "Channel admin"} href="/community/admin" />}
           {isAdmin && (
             <div className="flex items-center gap-3 px-4 py-2.5 text-[14.5px] text-[var(--cm-ink)]">
               <Users className="h-[18px] w-[18px] text-[var(--cm-muted)]" />
@@ -556,13 +505,12 @@ function MenuGroup({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
-function MenuRow({ icon: Icon, label, href, onClick, badge }: { icon: typeof Home; label: string; href?: string; onClick?: () => void; badge?: number }) {
+function MenuRow({ icon: Icon, label, href, onClick }: { icon: typeof Home; label: string; href?: string; onClick?: () => void }) {
   const cls = "flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14.5px] text-[var(--cm-ink)] hover:bg-[var(--cm-fill)]";
   const inner = (
     <>
       <Icon className="h-[18px] w-[18px] text-[var(--cm-muted)]" />
       <span className="flex-1">{label}</span>
-      {!!badge && <CountDot n={badge} />}
     </>
   );
   return href ? (
@@ -581,28 +529,66 @@ function CountDot({ n, className }: { n: number; className?: string }) {
 }
 
 function MobileTopBar({ onMenu }: { onMenu: () => void }) {
-  const { profile, unreadNotifications } = useCommunity();
-  const icon = "relative rounded-lg p-2 text-[var(--cm-ink)] hover:bg-black/5";
+  const { profile } = useCommunity();
   return (
     <header className="sticky top-0 z-40 flex items-center gap-1 border-b border-[var(--cm-line)] bg-[var(--cm-ground)] px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur lg:hidden">
       <Link href="/community/profile" className="flex min-w-0 flex-1 items-center gap-2.5">
         <Avatar name={profile?.display_name} url={profile?.avatar_url} size={38} />
         <span className="truncate text-[15px] font-semibold text-[var(--cm-ink)]">{profile?.display_name ?? "Your profile"}</span>
       </Link>
-      <Link href="/community/events" aria-label="Events" className={icon}>
-        <CalendarDays className="h-5 w-5" />
-      </Link>
-      <Link href="/community/journal" aria-label="My Journal" className={icon}>
-        <NotebookPen className="h-5 w-5" />
-      </Link>
-      <Link href="/community/notifications" aria-label="Notifications" className={icon}>
-        <Bell className="h-5 w-5" />
-        {!!unreadNotifications && <CountDot n={unreadNotifications} className="absolute -right-0.5 top-0" />}
-      </Link>
-      <button onClick={onMenu} aria-label="Open menu" className={icon}>
+      <button onClick={onMenu} aria-label="Open menu" className="relative rounded-lg p-2 text-[var(--cm-ink)] hover:bg-black/5">
         <Menu className="h-5 w-5" />
       </button>
     </header>
+  );
+}
+
+// The row across the top: every page of the Collective, in the order Babs
+// chose. It wraps rather than scrolls, so nothing is ever off the screen.
+function TopNav() {
+  const { isAdmin, memberships, isPlus, unreadDms, unreadNotifications } = useCommunity();
+  const pathname = usePathname() || "";
+  const native = useIsNativeApp();
+  const { showTraining } = useMenuData();
+  const runsAChannel = memberships.some((m) => m.role === "admin" || m.role === "moderator");
+  const under = (base: string) => pathname.startsWith(base);
+  const items: { href: string; icon: typeof Home; label: string; active: boolean; badge?: number }[] = [
+    { href: "/community", icon: Home, label: "Main Group", active: pathname === "/community" },
+    { href: "/community/messages", icon: MessageCircle, label: "Live Chats", active: under("/community/messages"), badge: unreadDms },
+    { href: "/community/events", icon: CalendarDays, label: "Events", active: under("/community/events") },
+    ...(showTraining ? [{ href: "/community/library", icon: GraduationCap, label: "Training", active: under("/community/library") }] : []),
+    { href: "/community/journal", icon: NotebookPen, label: "My Journal", active: under("/community/journal") },
+    { href: "/community/saved", icon: Bookmark, label: "Saved", active: under("/community/saved") },
+    { href: "/community/notifications", icon: Bell, label: "Notifications", active: under("/community/notifications"), badge: unreadNotifications },
+    { href: "/community/members", icon: Users, label: "Members", active: under("/community/members") },
+    { href: "/community/partners", icon: Handshake, label: "Partners", active: under("/community/partners") },
+    { href: "/community/live", icon: Video, label: "Live", active: under("/community/live") },
+    { href: "/community/support", icon: LifeBuoy, label: "Support", active: under("/community/support") },
+    { href: "/community/help", icon: HelpCircle, label: "Help & Q&A", active: under("/community/help") },
+    ...(isAdmin || runsAChannel ? [{ href: "/community/admin", icon: Shield, label: isAdmin ? "Admin" : "Channel admin", active: under("/community/admin") }] : []),
+    ...(!native || isPlus ? [{ href: "/community/plus", icon: Sparkles, label: isPlus ? "My Plus" : "Collective Plus", active: under("/community/plus") }] : []),
+  ];
+  return (
+    <nav aria-label="Collective" className="border-b border-[var(--cm-line)] bg-[var(--cm-surface)] px-2 py-2 lg:sticky lg:top-0 lg:z-20 lg:px-4">
+      <ul className="flex flex-wrap justify-center gap-1">
+        {items.map(({ href, icon: Icon, label, active, badge }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold transition lg:px-3 lg:text-[13.5px]",
+                active ? "bg-[var(--cm-navy)] text-white" : "text-[var(--cm-ink)] hover:bg-[var(--cm-fill)]"
+              )}
+            >
+              <Icon className={cn("h-4 w-4", active ? "text-white" : "text-[var(--cm-muted)]")} />
+              {label}
+              {!!badge && <CountDot n={badge} />}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -612,15 +598,15 @@ function MobileTabBar() {
   const { showTraining } = useMenuData();
   const chats = pathname.startsWith("/community/messages") || pathname.startsWith("/community/s/");
   const tabs = [
-    { href: "/community", icon: Home, label: "Home", active: pathname === "/community" },
-    { href: `/community/messages?tab=${unreadDms ? "private" : "public"}`, icon: MessageCircle, label: "Chats", active: chats, badge: unreadDms },
+    { href: "/community", icon: Home, label: "Main Group", active: pathname === "/community" },
+    { href: `/community/messages?tab=${unreadDms ? "private" : "public"}`, icon: MessageCircle, label: "Live Chats", active: chats, badge: unreadDms },
     { href: "/community/events", icon: CalendarDays, label: "Events", active: pathname.startsWith("/community/events") },
     ...(showTraining ? [{ href: "/community/library", icon: GraduationCap, label: "Training", active: pathname.startsWith("/community/library") }] : []),
   ];
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.6rem)] z-40 mx-auto flex max-w-[560px] gap-1 rounded-full border border-[var(--cm-line)] bg-[var(--cm-surface)] p-1.5 shadow-[0_14px_34px_-14px_rgba(31,43,58,0.55)] lg:hidden"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.6rem)] z-40 mx-auto flex max-w-[560px] gap-1 rounded-full border border-[var(--cm-line)] bg-[var(--cm-surface)] p-1.5 shadow-[0_14px_34px_-14px_rgba(31,43,58,0.55)] sm:hidden"
     >
       {tabs.map(({ href, icon: Icon, label, active, badge }) => (
         <Link

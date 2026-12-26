@@ -355,6 +355,7 @@ export const EXPERT: Lesson[] = [
           "If you are new, follow Four small steps to settle in, then press the I'm settled button to hide them.",
           "Tap a face at the top to see that member. Under the search box are your shortcuts: This week's Anchor, your intention, your next session and Share a win.",
           "Press Share something to post, and choose where under Post to.",
+          "Use the row across the top: Main Group, Live Chats, Events, Training, My Journal, Saved, Notifications, Members, Partners, Live, Support, Help & Q&A and Collective Plus.",
         ],
         tips: ["Above your feed, choose All, General, Updates, Wins or My programs. Lives opens the replays and Saved opens the posts you bookmarked.", "On Home, hide What you missed with its X when you do not need it.", "Old links to the Collective forward to the new address on their own. If you used push notifications or a home screen icon on the old address, switch them on once more on the new one."],
       },
@@ -364,9 +365,9 @@ export const EXPERT: Lesson[] = [
       },
       {
         heading: "Channels and posts",
-        text: "Channels are the areas of the Collective, such as Community and any program you belong to. Each holds conversations on one topic. Your menu lists Community, Your Channels and Start Here, and on a phone Chats > Public lists them all. Public channels can be read before you join. Private ones show only once you belong to them.",
+        text: "Channels are the areas of the Collective, such as Community and any program you belong to. Each holds conversations on one topic. On a computer the left side lists Community, Your Channels and Start Here, and Live Chats > Public lists them all. Public channels can be read before you join. Private ones show only once you belong to them.",
         steps: [
-          "Open a channel from the Collective's menu. On a phone, press Chats in the bottom bar, then Public.",
+          "Open a channel from the Collective's menu. On a phone, press Live Chats, then Public.",
           "Press a conversation in the channel to read it.",
           "Press the box at the top, write your post, and type @ to tag someone.",
           "Press Photo / video to add a file, then press Post.",
@@ -405,7 +406,7 @@ export const EXPERT: Lesson[] = [
           "On a session, press Going or Maybe. Going on a series covers every session.",
           "Press Add to calendar, or Add series to calendar for a repeating event.",
           "When it is time, press Join link. It changes to Join now 30 minutes before the start.",
-          "To catch up, open Replays and press Watch the replay.",
+          "To catch up, open Replays, or press Live in the top row, and press Watch the replay.",
         ],
         tips: ["Going gets you a reminder about an hour before each session. Maybe does not.", "A replay shows once it has been added, so a very recent call may not have one yet. Replays shows the last 18 months, newest first.", "On Calendar, press a day to see what is on it."],
       },
@@ -451,13 +452,13 @@ export const EXPERT: Lesson[] = [
       },
       {
         heading: "Where it is",
-        text: "All of this lives inside the Collective, which has its own menu. Chats and Members are in that menu, and on a phone Chats is in the bottom bar. Your profile is under your photo and name, at the bottom of the menu on a computer and at the top left on a phone. Your Collective profile is separate from your Suite settings.",
+        text: "All of this lives inside the Collective, which has its own menu. Live Chats and Members are in the row across the top. Your profile is under your photo and name, at the bottom of the left menu on a computer and at the top left on a phone. Your Collective profile is separate from your Suite settings.",
       },
       {
         heading: "Messages",
-        text: "Messages are private conversations with fellow members, one-on-one or in a small group. New messages show as a count on Chats, not in your Notifications list.",
+        text: "Messages are private conversations with fellow members, one-on-one or in a small group. New messages show as a count on Live Chats, not in your Notifications list.",
         steps: [
-          "Open Chats from the Collective's menu, or from the bottom bar on a phone, and choose Private.",
+          "Press Live Chats in the top row and choose Private.",
           "Press Message and choose one person, or two or more for a group.",
           "For a group, add a Group name if you like.",
           "Press the button at the bottom to start the conversation.",
@@ -515,7 +516,7 @@ export const EXPERT: Lesson[] = [
     ],
     tryIt: { label: "Open your Collective profile", href: "/community/profile", task: "Find Privacy and Per channel, and set them the way you want.", question: "Who in the Collective could help your business most, and what would you ask them?" },
     questions: [
-      { id: "e6-1", q: "Where do new messages show?", right: "As a count on Chats, not in your Notifications list", wrong: ["Only by email", "In your Tasks", "In your bell in the Suite"], why: "Your Notifications page lists announcements, replies, tags, event reminders and journal nudges." },
+      { id: "e6-1", q: "Where do new messages show?", right: "As a count on Live Chats, not in your Notifications list", wrong: ["Only by email", "In your Tasks", "In your bell in the Suite"], why: "Your Notifications page lists announcements, replies, tags, event reminders and journal nudges." },
       { id: "e6-2", q: "You block a member. Are they told?", right: "No, and you can press Unblock anytime", wrong: ["Yes, by email", "Yes, on their profile", "Only if they message you"], why: "They are not told." },
       { id: "e6-3", q: "You want to stay out of the member directory. What do you do?", right: "Turn off Show me in the member directory in your profile, then press Save changes", wrong: ["Delete your account", "Leave every channel", "Ask each member"], why: "Your choice stays under Privacy in your Collective profile." },
       { id: "e6-4", q: "Who can see your phone number in the Collective?", right: "Only admins", wrong: ["Every member", "Your channels", "Your Plus coach"], why: "Your phone number is private." },

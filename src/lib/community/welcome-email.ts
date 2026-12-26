@@ -39,7 +39,7 @@ export async function sendCollectiveWelcome({ email, name, base }: { email: stri
       <strong style="color:#1F2B3A">Keep the Collective on your phone</strong><br>
       Open <a href="${home}" style="color:#2E7C83">${collectiveDisplayHost()}/community</a> on your phone, then choose <em>Add to Home Screen</em> (Safari: the Share button; Chrome: the &#8942; menu). Turn on notifications when it asks, so you never miss a reply or an event.
     </td></tr>
-    <tr><td style="font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#56616E;padding-top:16px">Questions? The <a href="${help}" style="color:#2E7C83">Help &amp; FAQ</a> page has quick answers, or just reply to this email.</td></tr>
+    <tr><td style="font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#56616E;padding-top:16px">Questions? The <a href="${help}" style="color:#2E7C83">Help &amp; Q&amp;A</a> page has quick answers, or just reply to this email.</td></tr>
     <tr><td style="font-size:17px;font-style:italic;color:#1F2B3A;padding-top:22px">Head up - Wings out<br>Babs 🦋</td></tr>
   </table></td></tr></table></body></html>`;
 
@@ -132,7 +132,7 @@ export async function sendPurchaseAccessEmail({
     </td></tr>
     <tr><td style="padding:24px 0 8px"><a href="${cta}" style="display:inline-block;background:#D4AF63;color:#1F2B3A;font-family:Arial,sans-serif;font-weight:700;padding:14px 26px;border-radius:10px;text-decoration:none">${esc(ctaLabel)}</a></td></tr>
     <tr><td style="font-family:Arial,sans-serif;font-size:14px;line-height:1.65;color:#2E3A46;border-top:1px solid #F1EBDF;padding-top:16px">${eventHtml}</td></tr>
-    <tr><td style="font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#56616E;padding-top:16px">Questions? The <a href="${help}" style="color:#2E7C83">Help &amp; FAQ</a> page has quick answers, or just reply to this email.</td></tr>
+    <tr><td style="font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#56616E;padding-top:16px">Questions? The <a href="${help}" style="color:#2E7C83">Help &amp; Q&amp;A</a> page has quick answers, or just reply to this email.</td></tr>
     <tr><td style="font-size:17px;font-style:italic;color:#1F2B3A;padding-top:22px">Head up - Wings out<br>Babs 🦋</td></tr>
   </table></td></tr></table></body></html>`;
 
