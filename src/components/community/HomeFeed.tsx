@@ -14,6 +14,7 @@ import { tintFor } from "@/lib/community/tints";
 import type { Channel, Post, Reaction, Space } from "@/lib/community/types";
 import { PostCard } from "./Feed";
 import { AttachButton, DraftStrip, pasteInto, useMediaDraft } from "./Media";
+import { RecordVideoButton } from "./RecordVideo";
 import { MentionTextArea, useMentions } from "./MentionTextArea";
 import { Avatar, Button, Card, EmptyState, ErrorNote, Spinner } from "./ui";
 
@@ -317,8 +318,11 @@ function HomeComposer({ spaces, onPosted }: { spaces: Space[]; onPosted: (p: Pos
                 </select>
               </div>
               <ErrorNote>{error}</ErrorNote>
-              <div className="flex items-center justify-between gap-2">
-                <AttachButton draft={media} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center">
+                  <AttachButton draft={media} />
+                  <RecordVideoButton draft={media} />
+                </div>
                 <div className="flex gap-2">
                   <Button
                     variant="ghost"

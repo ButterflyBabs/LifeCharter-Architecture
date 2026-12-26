@@ -3339,13 +3339,13 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       "Open a channel from the Collective's menu. On a phone, press Live Chats, then Public.",
       "Press a conversation in the channel to read it.",
       "Press the box at the top, write your post, and type @ to tag someone.",
-      "Press Photo / video to add a file, then press Post.",
+      "Press Photo / video to add a file, or Record video to film one with your camera, then press Post.",
       "Press Like or a reaction on a post, press Reply to answer, or press the bookmark to save it to Saved.",
       "Press the three dots on a post to edit, delete or report it."
     ],
     "health": "This does not change your scores. It gives you a place to ask, share and be encouraged by people doing the same work.",
     "tips": [
-      "Paste a YouTube, Vimeo or Loom link and it plays right in the post.",
+      "Paste a YouTube, Vimeo or Loom link and it plays right in the post. Record video films up to 3 minutes; nothing is shared until you press Post.",
       "Add up to 10 photos or files to a post, each up to 50 MB.",
       "Looking for an accountability partner? Try the Find an Accountability Partner conversation in Community."
     ],

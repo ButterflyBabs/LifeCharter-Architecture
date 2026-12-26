@@ -8,6 +8,7 @@ import { useCommunity, useProfiles } from "@/lib/community/context";
 import { timeAgo } from "@/lib/community/format";
 import type { Channel, Post, Reaction } from "@/lib/community/types";
 import { AttachButton, DraftStrip, LinkEmbed, MediaGallery, pasteInto, useMediaDraft } from "./Media";
+import { RecordVideoButton } from "./RecordVideo";
 import { MentionTextArea, useMentions } from "./MentionTextArea";
 import { decodeMentions, toPlain } from "@/lib/community/mentions";
 import { Avatar, Badge, Button, Card, ErrorNote, RichText, Input, EmptyState, Spinner } from "./ui";
@@ -97,8 +98,11 @@ export function Composer({ channel, onPosted }: { channel: Channel; onPosted: (p
           <DraftStrip draft={media} />
           {expanded && <SayThis text={body} where="post" onUse={setBody} />}
           <ErrorNote>{error}</ErrorNote>
-          <div className="flex items-center justify-between gap-2">
-            <AttachButton draft={media} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center">
+              <AttachButton draft={media} />
+              <RecordVideoButton draft={media} />
+            </div>
             {expanded && (
               <div className="flex gap-2">
                 <Button variant="ghost" size="sm" onClick={() => { setFocused(false); setBody(""); setTitle(""); media.clear(); }}>
