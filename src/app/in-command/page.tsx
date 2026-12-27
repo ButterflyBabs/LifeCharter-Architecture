@@ -28,15 +28,16 @@ export default async function InCommandPage() {
         <a href="#signup" className="mt-6 inline-block rounded-full bg-[#C8A24A] px-6 py-3 font-semibold text-[#1F2B3A]">Save my seat</a>
       </header>
 
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <div className="min-w-0 space-y-8">
-          <section className="space-y-3 text-[17px] leading-relaxed">
+      {/* Wide screens: the intro beside the form, then What to bring and Coming up beside Meet your guide. */}
+      <div className="mx-auto grid max-w-5xl items-start gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+          <section className="min-w-0 space-y-3 text-[17px] leading-relaxed lg:col-start-1 lg:row-start-1">
             <p className="text-2xl" style={serif}>It’s 9:40 at night, and you’re still turning over the same decision.<br />You’ve had it in your head for weeks, and you’re the only one holding it.</p>
             <p>Bring that one decision. Leave with one practical step and a date for it.<br />We pause, look at what is really going on, then decide. Two leaders are coached live. You work the same three steps on your own business while you listen.</p>
             <p>Left open, it comes to dinner with you, then into the weekend, then into Monday.<br />Picture that Thursday afternoon instead. It’s written down. It has a date. It doesn’t have to live in your head anymore.</p>
             <p className="font-semibold">Second and fourth Thursdays, 12 noon Mountain Time, on Zoom. Free.</p>
           </section>
 
+        <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-2">
           <section className={card}>
             <h2 className="text-2xl font-semibold" style={serif}>What to bring</h2>
             <p className="mt-2">The Command Worksheet and one real decision.</p>
@@ -57,8 +58,9 @@ export default async function InCommandPage() {
               <p className="mt-3 text-sm text-[#56616E]">One sign-up covers every session.</p>
             </section>
           )}
+        </div>
 
-          <section className={card}>
+          <section className={`${card} min-w-0 lg:col-start-2 lg:row-start-2`}>
             <h2 className="text-2xl font-semibold" style={serif}>Meet your guide</h2>
             {/* The whole photo, never cropped. */}
             <img src="/in-command/babs-and-beau.jpg" alt="AmiLynne “Babs” Carroll in her wheelchair, with her service dog Beau beside her" width={870} height={941} className="mt-4 h-auto w-full max-w-sm rounded-xl" />
@@ -69,9 +71,8 @@ export default async function InCommandPage() {
             </div>
             <p className="mt-4 text-lg" style={serif}>Head up - Wings out<br />Babs 🦋</p>
           </section>
-        </div>
 
-        <aside id="signup" className={`${card} h-fit scroll-mt-4`}>
+        <aside id="signup" className={`${card} scroll-mt-4 lg:col-start-2 lg:row-start-1`}>
           <SignupForm open={sessions.length > 0} />
         </aside>
       </div>
