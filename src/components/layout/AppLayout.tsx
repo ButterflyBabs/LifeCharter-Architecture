@@ -37,6 +37,7 @@ const BARE_ROUTES = [
   "/partner", // an outside accountability partner's private page
   "/p", // a client or contractor's private project page
   "/e", // public event pages, challenge pages and replay links (task 1149)
+  "/in-command", // the public sign-up page for In Command: Live from the Sacred Middle
   "/portal", // a client's private portal (task 1147) and the send-my-link page
   "/masterclass-signup", // public MasterClass signup
   "/mini-command-audit", // the public Mini Command Audit lead magnet

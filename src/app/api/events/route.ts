@@ -21,12 +21,16 @@ export async function GET(request: Request) {
   const db = createServerClient();
   const id = new URL(request.url).searchParams.get("id");
   if (!id) {
-    const [{ data: evs }, { data: regs }] = await Promise.all([
-      db.from("events").select("id, kind, slug, title, starts_at, starts_on, days, status").eq("master_plan_id", a.planId).order("created_at", { ascending: false }),
-      db.from("event_registrations").select("event_id").eq("master_plan_id", a.planId),
-    ]);
+    const { data: evs } = await db.from("events").select("id, kind, slug, title, starts_at, starts_on, days, status").eq("master_plan_id", a.planId).order("created_at", { ascending: false });
+    // The database returns at most 1,000 rows at a time, and a series adds one sign-up per date, so read them in pages.
+    const regs: { event_id: string }[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data } = await db.from("event_registrations").select("event_id").eq("master_plan_id", a.planId).order("id").range(from, from + 999);
+      regs.push(...((data ?? []) as { event_id: string }[]));
+      if ((data ?? []).length < 1000) break;
+    }
     const count = new Map<string, number>();
-    for (const r of (regs ?? []) as { event_id: string }[]) count.set(r.event_id, (count.get(r.event_id) ?? 0) + 1);
+    for (const r of regs) count.set(r.event_id, (count.get(r.event_id) ?? 0) + 1);
     return NextResponse.json({ events: ((evs ?? []) as { id: string }[]).map((e) => ({ ...e, registrations: count.get(e.id) ?? 0 })) }, { headers: { "Cache-Control": "no-store" } });
   }
   const { data: e } = await db.from("events").select("*").eq("id", id).eq("master_plan_id", a.planId).maybeSingle();

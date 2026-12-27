@@ -27,12 +27,14 @@ export interface EventRow {
   host_name: string | null; accent: string | null; starts_at: string | null; duration_min: number; timezone: string; join_url: string | null;
   days: number | null; starts_on: string | null; send_hour: number; capacity: number | null; tags: string[]; follow_up_key: string | null;
   follow_up_missed_key?: string | null; replay_attendees_only?: boolean | null;
+  series?: string | null; // one sign-up covers every date (see series.ts)
   replay_url: string | null; replay_hours: number | null; replay_sent_at: string | null; status: "draft" | "published" | "ended";
 }
 export interface RegRow {
   id: string; event_id: string; master_plan_id: string; contact_id: string | null; email: string; first_name: string | null; timezone: string | null; token: string;
   attended: boolean | null; reminded_24h_at: string | null; reminded_1h_at: string | null; challenge_start: string | null; last_day_sent: number; replay_sent_at: string | null; replay_reminded_at: string | null;
   phone?: string | null; sms_ok?: boolean; sms_last_day?: number;
+  join_url?: string | null; // their own Zoom link, for a series
 }
 
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
@@ -96,6 +98,7 @@ export async function register(db: Db, e: EventRow, input: { email: string; firs
   if (!firstName) return { ok: false, error: "Please enter your first name." };
   if (!EMAIL_RE.test(email)) return { ok: false, error: "Please enter a valid email address." };
   if (e.status !== "published") return { ok: false, error: "Registration isn't open." };
+  if (e.series) return (await import("@/lib/series")).registerSeries(db, e.series, input);
   if (e.kind === "live" && e.starts_at && Date.parse(e.starts_at) + e.duration_min * 60_000 < Date.now()) return { ok: false, error: "This event has already happened." };
   const { data: have } = await db.from("event_registrations").select("token").eq("event_id", e.id).eq("email", email).maybeSingle();
   if (have) return { ok: true, token: have.token as string, already: true };
@@ -210,6 +213,14 @@ export function replayOpen(e: Pick<EventRow, "replay_url" | "replay_hours" | "re
   return Date.now() < Date.parse(e.replay_sent_at) + e.replay_hours * 3_600_000;
 }
 
+const seriesReminderLines = (token: string) => {
+  const site = SITE();
+  return [
+    `Bring <a href="${site}/in-command/in-command-worksheet.pdf">the Command Worksheet</a> and one real decision.`,
+    `<span style="font-size:12px;color:#7a8592"><a href="${site}/api/in-command/stop?t=${token}">Stop these reminders</a></span>`,
+  ];
+};
+
 /** The every-15-minutes job: reminders, challenge days, replay closing reminders, follow-ups after a challenge. */
 export async function runEvents(db: Db): Promise<Record<string, number>> {
   const out = { r24: 0, r1: 0, days: 0, texts: 0, replayReminders: 0, followUps: 0 };
@@ -225,13 +236,15 @@ export async function runEvents(db: Db): Promise<Record<string, number>> {
         const until = Date.parse(e.starts_at) - Date.now();
         for (const r of list) {
           const tz = r.timezone || e.timezone;
+          const join = r.join_url || e.join_url;
+          const extra = e.series ? seriesReminderLines(r.token) : [];
           if (until > 0 && until <= 24 * 3_600_000 && until > 2 * 3_600_000 && !r.reminded_24h_at) {
-            await sendMail(who, { to: r.email, fromName: from, subject: `Tomorrow: ${e.title}`, heading: `See you tomorrow, ${r.first_name || "friend"}`, lines: [`<strong>${esc(e.title)}</strong> starts ${esc(fmt(e.starts_at, tz))}.`, e.join_url ? `Join here: <a href="${e.join_url}">${esc(e.join_url)}</a>` : ""], ...(e.join_url ? { button: { label: "Join link", url: e.join_url } } : {}) });
+            await sendMail(who, { to: r.email, fromName: from, subject: `Tomorrow: ${e.title}`, heading: `See you tomorrow, ${r.first_name || "friend"}`, lines: [`<strong>${esc(e.title)}</strong> starts ${esc(fmt(e.starts_at, tz))}.`, join ? `Join here: <a href="${join}">${esc(join)}</a>` : "", ...extra], ...(join ? { button: { label: "Join link", url: join } } : {}) });
             await db.from("event_registrations").update({ reminded_24h_at: new Date().toISOString() }).eq("id", r.id);
             out.r24++;
           }
           if (until > 0 && until <= 75 * 60_000 && !r.reminded_1h_at) {
-            await sendMail(who, { to: r.email, fromName: from, subject: `Starting soon: ${e.title}`, heading: "We start in about an hour", lines: [`<strong>${esc(e.title)}</strong> · ${esc(fmt(e.starts_at, tz, "short"))}`, e.join_url ? `Join here: <a href="${e.join_url}">${esc(e.join_url)}</a>` : ""], ...(e.join_url ? { button: { label: "Join now", url: e.join_url } } : {}) });
+            await sendMail(who, { to: r.email, fromName: from, subject: `Starting soon: ${e.title}`, heading: "We start in about an hour", lines: [`<strong>${esc(e.title)}</strong> · ${esc(fmt(e.starts_at, tz, "short"))}`, join ? `Join here: <a href="${join}">${esc(join)}</a>` : "", ...extra], ...(join ? { button: { label: "Join now", url: join } } : {}) });
             await db.from("event_registrations").update({ reminded_1h_at: new Date().toISOString() }).eq("id", r.id);
             out.r1++;
           }

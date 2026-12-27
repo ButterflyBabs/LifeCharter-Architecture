@@ -23,7 +23,9 @@ export async function syncEventAttendance(db: Db, e: EventRow, opts: { dry?: boo
   if (!meeting || !e.starts_at || !isZoomConfigured()) return out;
   const now = opts.now ?? Date.now();
   const first = Date.parse(e.starts_at) - 12 * 3_600_000;
-  const instances = (await listPastInstances(meeting)).filter((i) => Date.parse(i.start) >= first && sessionOver(i.start, e.duration_min, now));
+  // Every date of a series shares one Zoom meeting, so only the session held around this date counts.
+  const near = (start: string) => !e.series || Math.abs(Date.parse(start) - Date.parse(e.starts_at as string)) < 12 * 3_600_000;
+  const instances = (await listPastInstances(meeting)).filter((i) => Date.parse(i.start) >= first && near(i.start) && sessionOver(i.start, e.duration_min, now));
   const { data: regs } = await db.from("event_registrations").select("id, email, first_name, contact_id, attended").eq("event_id", e.id);
   const reg = (regs ?? []) as { id: string; email: string; first_name: string | null; contact_id: string | null; attended: boolean | null }[];
   if (!reg.length) return out;
@@ -33,7 +35,7 @@ export async function syncEventAttendance(db: Db, e: EventRow, opts: { dry?: boo
   const last = new Map(((cs ?? []) as { id: string; first_name: string | null; last_name: string | null }[]).map((c) => [c.id, c]));
   const registrants = reg.map((r) => ({ id: r.id, email: r.email, firstName: last.get(r.contact_id ?? "")?.first_name ?? r.first_name, lastName: last.get(r.contact_id ?? "")?.last_name ?? null }));
   const attendedBefore = new Set(reg.filter((r) => r.attended).map((r) => r.id));
-  const tag = `attended-${e.slug}`;
+  const tag = `attended-${e.series || e.slug}`;
 
   for (const inst of instances) {
     const key = `event-attendance:${e.id}:${inst.uuid}`;
@@ -56,13 +58,15 @@ export async function syncEventAttendance(db: Db, e: EventRow, opts: { dry?: boo
         }
         await advanceCards(db, e.master_plan_id, { contactId: r.contact_id, email: r.email }, "attended").catch((x) => console.error("event attendance card:", x));
       }
-      if (callNoShows) {
+      if (callNoShows && e.series) {
+        for (const r of missing) await db.from("event_registrations").update({ attended: false }).eq("id", r.id);
+      } else if (callNoShows) {
         for (const r of missing) await advanceCards(db, e.master_plan_id, { contactId: r.contact_id, email: r.email }, "no_show").catch((x) => console.error("event no-show card:", x));
       }
       const day = new Date(inst.start).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "America/Denver" });
       const lines = [
         `${m.attended.length} registered people were marked Attended and their outreach cards moved to Attended${m.byName ? ` (${m.byName} matched by their full name because Zoom showed no email)` : ""}.`,
-        callNoShows ? `${missing.length} registered people were not there and their cards moved to No-show.` : `No-show cards were NOT moved: Zoom showed an email for only ${Math.round(m.emailCoverage * 100)}% of the room, so check the ${missing.length} registered people who were not matched before telling anyone we missed them.`,
+        callNoShows ? e.series ? `${missing.length} registered people were not there and are marked Missed for this date.` : `${missing.length} registered people were not there and their cards moved to No-show.` : `No-show cards were NOT moved: Zoom showed an email for only ${Math.round(m.emailCoverage * 100)}% of the room, so check the ${missing.length} registered people who were not matched before telling anyone we missed them.`,
         report.unmatched.length ? `Names in Zoom that matched nobody registered: ${report.unmatched.slice(0, 20).join(", ")}.` : "",
       ].filter(Boolean);
       await db.from("reminders").insert({ master_plan_id: e.master_plan_id, title: `${e.title}: attendance, ${day}`, notes: lines.join("\n").slice(0, 1000), remind_at: new Date().toISOString() });
@@ -74,7 +78,7 @@ export async function syncEventAttendance(db: Db, e: EventRow, opts: { dry?: boo
 }
 
 export async function runEventAttendance(db: Db, opts: { dry?: boolean } = {}) {
-  const { data } = await db.from("events").select("*").eq("status", "published").eq("kind", "challenge").not("starts_at", "is", null).not("join_url", "is", null);
+  const { data } = await db.from("events").select("*").eq("status", "published").or("kind.eq.challenge,series.not.is.null").not("starts_at", "is", null).not("join_url", "is", null);
   const now = Date.now();
   const results: { event: string; sessions: SessionReport[]; error?: string }[] = [];
   for (const e of (data ?? []) as EventRow[]) {
