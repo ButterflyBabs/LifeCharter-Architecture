@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Copy, ExternalLink, Loader2, Megaphone, Plus, Send, Trash2 } from "lucide-react";
 
-type EvRow = { id: string; kind: "live" | "challenge"; slug: string; title: string; starts_at: string | null; starts_on: string | null; days: number | null; status: string; registrations: number };
-type Ev = { id: string; kind: "live" | "challenge"; slug: string; title: string; subtitle: string | null; description: string | null; host_name: string | null; accent: string | null; starts_at: string | null; duration_min: number; timezone: string; join_url: string | null; days: number | null; starts_on: string | null; send_hour: number; capacity: number | null; tags: string[]; follow_up_key: string | null; replay_url: string | null; replay_hours: number | null; replay_sent_at: string | null; status: string };
+type EvRow = { id: string; kind: "live" | "challenge"; slug: string; title: string; series?: string | null; subtitle?: string | null; starts_at: string | null; starts_on: string | null; days: number | null; status: string; registrations: number };
+type Ev = { id: string; kind: "live" | "challenge"; slug: string; title: string; series?: string | null; subtitle: string | null; description: string | null; host_name: string | null; accent: string | null; starts_at: string | null; duration_min: number; timezone: string; join_url: string | null; days: number | null; starts_on: string | null; send_hour: number; capacity: number | null; tags: string[]; follow_up_key: string | null; replay_url: string | null; replay_hours: number | null; replay_sent_at: string | null; status: string };
 type Day = { day: number; title: string; body: string | null; video_url: string | null; url: string | null; action: string | null };
 type Detail = { event: Ev; url: string; registrations: { id: string; email: string; first_name: string | null; attended: boolean | null; created_at: string; last_day_sent: number; replay_sent_at: string | null }[]; days: Day[]; campaigns: { key: string; name: string }[]; sender: { ok: boolean; reason: string | null; setupPath: string } };
 
@@ -97,7 +97,7 @@ export default function Events({ eventId }: { eventId: string | null }) {
                   <li key={e.id}>
                     <button type="button" onClick={() => setSel(e.id)} className={`block w-full px-4 py-3 text-left hover:bg-[#1a2b4a]/5 ${sel === e.id ? "bg-[#c9a227]/10" : ""}`}>
                       <span className="block truncate font-semibold text-[#1a2b4a] dark:text-[#F8F5F0]">{e.title}</span>
-                      <span className="block text-xs text-[#7b6b8d]">{e.kind === "challenge" ? `${e.days ?? "?"}-day challenge` : e.starts_at ? new Date(e.starts_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "No date yet"} · {STATUS[e.status]} · {e.registrations} signed up</span>
+                      <span className="block text-xs text-[#7b6b8d]">{e.kind === "challenge" ? `${e.days ?? "?"}-day challenge` : e.starts_at ? new Date(e.starts_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "No date yet"}{e.series && e.subtitle ? ` · ${e.subtitle}` : ""} · {STATUS[e.status]} · {e.registrations} signed up</span>
                     </button>
                   </li>
                 ))}

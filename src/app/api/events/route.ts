@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   const db = createServerClient();
   const id = new URL(request.url).searchParams.get("id");
   if (!id) {
-    const { data: evs } = await db.from("events").select("id, kind, slug, title, starts_at, starts_on, days, status").eq("master_plan_id", a.planId).order("created_at", { ascending: false });
+    const { data: evs } = await db.from("events").select("id, kind, slug, series, title, subtitle, starts_at, starts_on, days, status").eq("master_plan_id", a.planId).order("created_at", { ascending: false }).order("starts_at", { ascending: true });
     // The database returns at most 1,000 rows at a time, and a series adds one sign-up per date, so read them in pages.
     const regs: { event_id: string }[] = [];
     for (let from = 0; ; from += 1000) {
