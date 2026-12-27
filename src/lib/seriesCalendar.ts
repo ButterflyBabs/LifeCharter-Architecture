@@ -6,6 +6,16 @@ export const SERIES_RRULE = "FREQ=MONTHLY;BYDAY=2TH,4TH;UNTIL=20271231T235959Z";
 // Thanksgiving and the week of Christmas 2027.
 export const SKIPPED_DATES = ["2027-11-25", "2027-12-23"];
 
+// CRM tags, in the style the account already uses (lcmc-nov-25-attended). The dated one is added at every visit.
+export const registeredTag = (series: string) => `${series}-registered`;
+export const coachRequestTag = (series: string) => `${series}-coach-request`;
+/** in-command-jan-14-2027-attended (the date in Mountain time). */
+export function datedAttendedTag(series: string, startsAt: string): string {
+  const d = new Intl.DateTimeFormat("en-US", { timeZone: SERIES_TZ, month: "short", day: "numeric", year: "numeric" }).format(new Date(startsAt));
+  return `${series}-${d.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-attended`;
+}
+export const attendedTags = (series: string, startsAt: string) => [`${series}-attended`, datedAttendedTag(series, startsAt)];
+
 export interface SeriesEntry {
   title: string;
   startsAt: string; // ISO, the first session this person is signed up for

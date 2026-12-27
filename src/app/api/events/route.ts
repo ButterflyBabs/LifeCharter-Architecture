@@ -4,6 +4,7 @@ import { crmAccount } from "../crm/guard";
 import { senderProfile, senderVerdict, SENDING_SETUP_PATH } from "@/lib/email/accountSender";
 import { isValidTz } from "@/lib/sequences/engine";
 import { eventUrl, sendReplay, slugify, type EventRow } from "@/lib/events";
+import { attendedTags, datedAttendedTag } from "@/lib/seriesCalendar";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -138,10 +139,12 @@ export async function POST(request: Request) {
       await db.from("event_registrations").update({ attended }).eq("id", r.id);
       if (r.contact_id && attended !== null) {
         const { data: c } = await db.from("seq_contacts").select("tags").eq("id", r.contact_id).maybeSingle();
-        const tag = attended ? `attended-${e.slug}` : `missed-${e.slug}`;
-        const other = attended ? `missed-${e.slug}` : `attended-${e.slug}`;
-        const tags = Array.from(new Set([...(((c?.tags as string[]) ?? []).filter((t) => t !== other)), tag]));
-        await db.from("seq_contacts").update({ tags, tag_source: `event:${e.slug}`, updated_at: now }).eq("id", r.contact_id);
+        const cur = (c?.tags as string[]) ?? [];
+        // A series uses its own dated tags; marking someone Missed only takes this date's tag away.
+        const tags = e.series && e.starts_at
+          ? attended ? Array.from(new Set([...cur, ...attendedTags(e.series, e.starts_at)])) : cur.filter((t) => t !== datedAttendedTag(e.series, e.starts_at))
+          : Array.from(new Set([...cur.filter((t) => t !== (attended ? `missed-${e.slug}` : `attended-${e.slug}`)), attended ? `attended-${e.slug}` : `missed-${e.slug}`]));
+        await db.from("seq_contacts").update({ tags, tag_source: `event:${e.series || e.slug}`, updated_at: now }).eq("id", r.contact_id);
       }
       return ok;
     }

@@ -3,6 +3,7 @@ import { advanceCards, retagContact } from "@/lib/dmPipeline";
 import { logEvent } from "@/lib/crm";
 import { listPastInstances, listPastParticipants, isZoomConfigured } from "@/lib/zoom";
 import type { EventRow } from "@/lib/events";
+import { attendedTags } from "@/lib/seriesCalendar";
 import { canCallNoShows, matchAttendance, mergeParticipants, sessionOver } from "@/lib/eventAttendanceLogic";
 
 type Db = ReturnType<typeof createServerClient>;
@@ -35,7 +36,8 @@ export async function syncEventAttendance(db: Db, e: EventRow, opts: { dry?: boo
   const last = new Map(((cs ?? []) as { id: string; first_name: string | null; last_name: string | null }[]).map((c) => [c.id, c]));
   const registrants = reg.map((r) => ({ id: r.id, email: r.email, firstName: last.get(r.contact_id ?? "")?.first_name ?? r.first_name, lastName: last.get(r.contact_id ?? "")?.last_name ?? null }));
   const attendedBefore = new Set(reg.filter((r) => r.attended).map((r) => r.id));
-  const tag = `attended-${e.series || e.slug}`;
+  // A series adds one tag for the series and one with this session's date.
+  const tags = e.series ? attendedTags(e.series, e.starts_at) : [`attended-${e.slug}`];
 
   for (const inst of instances) {
     const key = `event-attendance:${e.id}:${inst.uuid}`;
@@ -53,7 +55,7 @@ export async function syncEventAttendance(db: Db, e: EventRow, opts: { dry?: boo
         if (!r.attended) await db.from("event_registrations").update({ attended: true }).eq("id", r.id);
         attendedBefore.add(r.id);
         if (r.contact_id) {
-          await retagContact(db, e.master_plan_id, r.contact_id, [tag], []).catch(() => {});
+          await retagContact(db, e.master_plan_id, r.contact_id, tags, []).catch(() => {});
           await logEvent(e.master_plan_id, r.contact_id, "tag", `Attended ${e.title} (${new Date(inst.start).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })})`, { event: e.slug }, db as never).catch(() => {});
         }
         await advanceCards(db, e.master_plan_id, { contactId: r.contact_id, email: r.email }, "attended").catch((x) => console.error("event attendance card:", x));

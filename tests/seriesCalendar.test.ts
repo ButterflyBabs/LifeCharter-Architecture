@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { localStamp, SERIES_RRULE, seriesGoogleUrl, seriesIcs, SKIPPED_DATES } from "../src/lib/seriesCalendar";
+import { attendedTags, localStamp, SERIES_RRULE, seriesGoogleUrl, seriesIcs, SKIPPED_DATES } from "../src/lib/seriesCalendar";
 
 const entry = { title: "In Command: Live from the Sacred Middle", startsAt: "2027-01-14T19:00:00.000Z", durationMin: 60, joinUrl: "https://us02web.zoom.us/w/123?tk=abc", details: "Pause. Assess. Decide." };
 
@@ -25,4 +25,8 @@ test("Google gets the same repeat rule in Mountain time", () => {
   assert.equal(u.searchParams.get("dates"), "20270114T120000/20270114T130000");
   assert.equal(u.searchParams.get("recur"), `RRULE:${SERIES_RRULE}`);
   assert.equal(u.searchParams.get("location"), entry.joinUrl);
+});
+
+test("attendance adds a tag for the series and one with the Mountain date", () => {
+  assert.deepEqual(attendedTags("in-command", "2027-01-14T19:00:00.000Z"), ["in-command-attended", "in-command-jan-14-2027-attended"]);
 });

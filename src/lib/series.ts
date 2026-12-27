@@ -7,7 +7,8 @@ import { brandFor } from "@/lib/portal";
 import { ALIGNMENT_ARCHITECT_EMAIL } from "@/lib/authz";
 import { addMeetingRegistrant } from "@/lib/zoom";
 import { newRegToken, type EventRow } from "@/lib/events";
-import { seriesGoogleUrl } from "@/lib/seriesCalendar";
+import { coachRequestTag, registeredTag, seriesGoogleUrl } from "@/lib/seriesCalendar";
+import { retagContact } from "@/lib/dmPipeline";
 
 // A series: sign up once for every upcoming date (2026-12-27, "In Command: Live from the Sacred Middle"). Each date is an
 // ordinary live event tagged with the same `series`, so reminders and attendance run per date. The person gets one Zoom
@@ -73,7 +74,7 @@ export async function registerSeries(
   }
 
   const tz = input.timezone && isValidTz(input.timezone) ? input.timezone : first.timezone;
-  const contact = await upsertContact({ masterPlanId: first.master_plan_id, email, firstName, lastName: lastName || null, timezone: tz, source: `event:${series}`, tags: [`registered-${series}`, ...first.tags] }, db).catch(() => null);
+  const contact = await upsertContact({ masterPlanId: first.master_plan_id, email, firstName, lastName: lastName || null, timezone: tz, source: `event:${series}`, tags: [registeredTag(series), ...first.tags] }, db).catch(() => null);
   const got = new Set(have.map((r) => r.event_id));
   const fresh = sessions.filter((s) => !got.has(s.id)).map((s) => ({ event_id: s.id, master_plan_id: s.master_plan_id, contact_id: contact?.id ?? null, email, first_name: firstName, timezone: tz, token: newRegToken(), join_url: joinUrl }));
   if (fresh.length) {
@@ -94,6 +95,7 @@ export async function registerSeries(
   if (v) {
     const answers = { coachMe: { decision: v.decision.trim().slice(0, 1500), tried: v.tried.trim().slice(0, 1500), nextStep: v.nextStep.trim().slice(0, 1500), permission: PERMISSION, at: new Date().toISOString() } };
     await db.from("event_registrations").update({ answers }).eq("id", mine.id);
+    if (contact) await retagContact(db, first.master_plan_id, contact.id, [coachRequestTag(series)], []).catch(() => {});
     if (contact) await logEvent(first.master_plan_id, contact.id, "form", `Asked to be coached live at ${SERIES_NAME}`, answers.coachMe, db).catch(() => {});
     await tellOwner(db, first, { email, firstName, lastName }, answers.coachMe).catch((x) => console.error("series volunteer note:", x));
   }
