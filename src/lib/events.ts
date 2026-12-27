@@ -213,12 +213,14 @@ export function replayOpen(e: Pick<EventRow, "replay_url" | "replay_hours" | "re
   return Date.now() < Date.parse(e.replay_sent_at) + e.replay_hours * 3_600_000;
 }
 
-const seriesReminderLines = (token: string) => {
+// A series reminder has its own subject and first line (Babs, approved 2026-12-27: My Pages › sacred-middle-storify).
+const seriesReminder = (kind: "day" | "hour", token: string) => {
   const site = SITE();
-  return [
-    `Bring <a href="${site}/in-command/in-command-worksheet.pdf">the Command Worksheet</a> and one real decision.`,
-    `<span style="font-size:12px;color:#7a8592"><a href="${site}/api/in-command/stop?t=${token}">Stop these reminders</a></span>`,
-  ];
+  const sheet = `${site}/in-command/in-command-worksheet.pdf`;
+  const stop = `<span style="font-size:12px;color:#7a8592"><a href="${site}/api/in-command/stop?t=${token}">Stop these reminders</a></span>`;
+  return kind === "day"
+    ? { subject: "Tomorrow: bring the decision you keep circling", first: `Have <a href="${sheet}">your worksheet</a> beside you and one real decision in mind.`, after: [stop] }
+    : { subject: "In one hour: your worksheet and one decision", first: "Take one long breath out, and join us.", after: [`<a href="${sheet}">Open your Command Worksheet</a>`, stop] };
 };
 
 /** The every-15-minutes job: reminders, challenge days, replay closing reminders, follow-ups after a challenge. */
@@ -237,14 +239,15 @@ export async function runEvents(db: Db): Promise<Record<string, number>> {
         for (const r of list) {
           const tz = r.timezone || e.timezone;
           const join = r.join_url || e.join_url;
-          const extra = e.series ? seriesReminderLines(r.token) : [];
+          const day = e.series ? seriesReminder("day", r.token) : null;
+          const hour = e.series ? seriesReminder("hour", r.token) : null;
           if (until > 0 && until <= 24 * 3_600_000 && until > 2 * 3_600_000 && !r.reminded_24h_at) {
-            await sendMail(who, { to: r.email, fromName: from, subject: `Tomorrow: ${e.title}`, heading: `See you tomorrow, ${r.first_name || "friend"}`, lines: [`<strong>${esc(e.title)}</strong> starts ${esc(fmt(e.starts_at, tz))}.`, join ? `Join here: <a href="${join}">${esc(join)}</a>` : "", ...extra], ...(join ? { button: { label: "Join link", url: join } } : {}) });
+            await sendMail(who, { to: r.email, fromName: from, subject: day?.subject ?? `Tomorrow: ${e.title}`, heading: `See you tomorrow, ${r.first_name || "friend"}`, lines: [...(day ? [day.first] : []), `<strong>${esc(e.title)}</strong> starts ${esc(fmt(e.starts_at, tz))}.`, join ? `Join here: <a href="${join}">${esc(join)}</a>` : "", ...(day?.after ?? [])], ...(join ? { button: { label: "Join link", url: join } } : {}) });
             await db.from("event_registrations").update({ reminded_24h_at: new Date().toISOString() }).eq("id", r.id);
             out.r24++;
           }
           if (until > 0 && until <= 75 * 60_000 && !r.reminded_1h_at) {
-            await sendMail(who, { to: r.email, fromName: from, subject: `Starting soon: ${e.title}`, heading: "We start in about an hour", lines: [`<strong>${esc(e.title)}</strong> · ${esc(fmt(e.starts_at, tz, "short"))}`, join ? `Join here: <a href="${join}">${esc(join)}</a>` : "", ...extra], ...(join ? { button: { label: "Join now", url: join } } : {}) });
+            await sendMail(who, { to: r.email, fromName: from, subject: hour?.subject ?? `Starting soon: ${e.title}`, heading: "We start in about an hour", lines: [...(hour ? [hour.first] : []), `<strong>${esc(e.title)}</strong> · ${esc(fmt(e.starts_at, tz, "short"))}`, join ? `Join here: <a href="${join}">${esc(join)}</a>` : "", ...(hour?.after ?? [])], ...(join ? { button: { label: "Join now", url: join } } : {}) });
             await db.from("event_registrations").update({ reminded_1h_at: new Date().toISOString() }).eq("id", r.id);
             out.r1++;
           }

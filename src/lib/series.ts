@@ -107,9 +107,10 @@ async function sendSeriesConfirmation(db: Db, e: EventRow, r: { email: string; f
   const google = seriesGoogleUrl({ title: SERIES_NAME, startsAt: e.starts_at!, durationMin: e.duration_min, joinUrl: r.joinUrl, details: `${SERIES_LINE}\n\nWorksheet: ${worksheetUrl()}` });
   await sendMail(who, {
     to: r.email, fromName: e.host_name || brand.name,
-    subject: `You're in: ${SERIES_NAME}`,
-    heading: `You're in, ${r.firstName}!`,
+    subject: "Your seat is saved. Bring the decision.",
+    heading: `You're in, ${r.firstName}`,
     lines: [
+      "Pick the decision you keep circling, and write it down before we meet.",
       `<strong>${esc(SERIES_NAME)}</strong><br>${esc(SERIES_LINE)}`,
       `Second and fourth Thursdays. Your first session is ${esc(fmt(e.starts_at!, r.timezone))}.`,
       `Your personal join link, the same every time: <a href="${r.joinUrl}">${esc(r.joinUrl)}</a>`,

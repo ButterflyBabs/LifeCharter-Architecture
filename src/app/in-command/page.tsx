@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const serif = { fontFamily: "'EB Garamond', Georgia, serif" };
 const card = "rounded-2xl border border-[#E5DDCF] bg-white p-6 shadow-[0_8px_24px_rgba(31,43,58,0.08)]";
 
-// The words below are Babs's approved sign-up page (My Pages › sacred-middle-live, approved 2026-12-27).
+// The words below are Babs's approved wording (My Pages › sacred-middle-storify, all approved 2026-12-27).
 export default async function InCommandPage() {
   const sessions = await upcomingSessions(createServerClient(), IN_COMMAND).catch(() => []);
   const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric" });
@@ -31,8 +31,9 @@ export default async function InCommandPage() {
       <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-8">
           <section className="space-y-3 text-[17px] leading-relaxed">
-            <p className="text-2xl" style={serif}>For founders and leaders with a decision they keep circling.</p>
-            <p>Every session, two leaders are coached live. Everyone else works the same three steps on their own business, and leaves with one faithful step.</p>
+            <p className="text-2xl" style={serif}>It’s 9:40 at night, and you’re still turning over the same decision.<br />You’ve had it in your head for weeks, and you’re the only one holding it.</p>
+            <p>Bring that one decision. Leave with one practical step and a date for it.<br />We pause, look at what is really going on, then decide. Two leaders are coached live. You work the same three steps on your own business while you listen.</p>
+            <p>Left open, it comes to dinner with you, then into the weekend, then into Monday.<br />Picture that Thursday afternoon instead. It’s written down. It has a date. It doesn’t have to live in your head anymore.</p>
             <p className="font-semibold">Second and fourth Thursdays, 12 noon Mountain Time, on Zoom. Free.</p>
           </section>
 
@@ -61,7 +62,11 @@ export default async function InCommandPage() {
             <h2 className="text-2xl font-semibold" style={serif}>Meet your guide</h2>
             {/* The whole photo, never cropped. */}
             <img src="/in-command/babs-and-beau.jpg" alt="AmiLynne “Babs” Carroll in her wheelchair, with her service dog Beau beside her" width={870} height={941} className="mt-4 h-auto w-full max-w-sm rounded-xl" />
-            <p className="mt-4 leading-relaxed">AmiLynne “Babs” Carroll, Chief Travel Partner &amp; Alignment Architect. Travel Partner for the inner journey. Alignment Architect for your life’s work. Babs helps people hear what is true for them and design a life that reflects it, and coaches founders and leaders to align their mission, brand, money and daily work, from Truth rather than fear.</p>
+            <div className="mt-4 space-y-3 leading-relaxed">
+              <p>You don’t need another guru. You need an architect.</p>
+              <p>In 2022, a stroke left AmiLynne “Babs” Carroll quadriplegic. She has had to live what she teaches: command isn’t control. It’s seeing clearly, choosing from Truth and moving on purpose.</p>
+              <p>That is why she won’t tell you to hustle harder. As your Alignment Architect, she travels beside you while you build a business that can hold its own weight.</p>
+            </div>
             <p className="mt-4 text-lg" style={serif}>Head up - Wings out<br />Babs 🦋</p>
           </section>
         </div>
