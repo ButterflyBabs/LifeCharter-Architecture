@@ -141,8 +141,10 @@ export async function POST(request: Request) {
         const { data: c } = await db.from("seq_contacts").select("tags").eq("id", r.contact_id).maybeSingle();
         const cur = (c?.tags as string[]) ?? [];
         // A series uses its own dated tags; marking someone Missed only takes this date's tag away.
-        const tags = e.series && e.starts_at
-          ? attended ? Array.from(new Set([...cur, ...attendedTags(e.series, e.starts_at)])) : cur.filter((t) => t !== datedAttendedTag(e.series, e.starts_at))
+        const series = e.series as string | null | undefined;
+        const startsAt = e.starts_at as string | null | undefined;
+        const tags = series && startsAt
+          ? attended ? Array.from(new Set([...cur, ...attendedTags(series, startsAt)])) : cur.filter((t) => t !== datedAttendedTag(series, startsAt))
           : Array.from(new Set([...cur.filter((t) => t !== (attended ? `missed-${e.slug}` : `attended-${e.slug}`)), attended ? `attended-${e.slug}` : `missed-${e.slug}`]));
         await db.from("seq_contacts").update({ tags, tag_source: `event:${e.series || e.slug}`, updated_at: now }).eq("id", r.contact_id);
       }
